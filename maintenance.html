@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance Management - Inventory System</title>
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Maintenance CSS -->
+    <link rel="stylesheet" href="./css/maintenance.css">
+</head>
+
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="logo">
+                <i class="fas fa-boxes"></i>
+                <span class="logo-text">Inventory System</span>
+            </a>
+        </div>
+
+        <!-- Global Search -->
+        <div class="global-search">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearchInput" class="search-input"
+                    placeholder="Search maintenance records...">
+                <button class="search-clear" id="clearSearch" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="search-results" id="searchResults" style="display: none;">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-store"></i>
+                        <span>Vendor</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-box"></i>
+                        <span>Products</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Purchase</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cash-register"></i>
+                        <span>Shopkeeper</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="scrapmanagement.html" class="nav-link">
+                        <i class="fas fa-recycle"></i>
+                        <span>Scrap Management</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="maintenance-management.html" class="nav-link active">
+                        <i class="fas fa-tools"></i>
+                        <span>Maintenance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="welcome-section">
+                    <h1>Maintenance Management</h1>
+                    <p>Track and manage product maintenance efficiently</p>
+                </div>
+                <div class="header-actions">
+                    <select class="period-select" id="periodFilter" onchange="applyPeriodFilter()">
+                        <option value="today">Today</option>
+                        <option value="this-week">This Week</option>
+                        <option value="this-month" selected>This Month</option>
+                        <option value="this-year">This Year</option>
+                        <option value="all-time">All Time</option>
+                    </select>
+                    <button class="action-btn add-btn external-btn" onclick="openMaintenanceModal('external')">
+                        <i class="fas fa-truck"></i>
+                        External Service
+                    </button>
+                    <button class="action-btn add-btn internal-btn" onclick="openMaintenanceModal('internal')">
+                        <i class="fas fa-user-cog"></i>
+                        Internal Service
+                    </button>
+                    <button class="refresh-btn" onclick="refreshMaintenanceData()">
+                        <i class="fas fa-refresh"></i>
+                        Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Total Under Maintenance -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-tools"></i>
+                            Under Maintenance
+                        </span>
+                    </div>
+                    <div class="stat-value" id="underMaintenanceValue">0</div>
+                    <div class="stat-change warning" id="underMaintenanceChange">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Products in service</span>
+                    </div>
+                </div>
+
+                <!-- Pending Returns -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-clock"></i>
+                            Pending Returns
+                        </span>
+                    </div>
+                    <div class="stat-value" id="pendingReturnsValue">0</div>
+                    <div class="stat-change negative" id="pendingReturnsChange">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Overdue items</span>
+                    </div>
+                </div>
+
+                <!-- Completed (Period) -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="completedPeriodLabel">Completed (This Month)</span>
+                        </span>
+                    </div>
+                    <div class="stat-value" id="completedValue">0</div>
+                    <div class="stat-change positive" id="completedChange">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+0 from previous</span>
+                    </div>
+                </div>
+
+                <!-- Total Service Cost -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-rupee-sign"></i>
+                            <span id="costPeriodLabel">Service Cost (This Month)</span>
+                        </span>
+                    </div>
+                    <div class="stat-value" id="serviceCostValue">₹0</div>
+                    <div class="stat-change" id="serviceCostChange">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Total expenditure</span>
+                    </div>
+                </div>
+            </div>
+<!-- Filter Section - Single Horizontal Line -->
+<div class="filter-section">
+    <!-- Search -->
+    <div class="filter-item">
+        <div class="table-search">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="tableSearch" class="search-input" placeholder="Search by SO number, product, vendor...">
+            <button class="search-clear" id="clearTableSearch" style="display: none;" onclick="clearTableSearch()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Type Filter -->
+    <div class="filter-item">
+        <label class="filter-label">
+            <i class="fas fa-filter"></i>
+            Type
+        </label>
+        <select class="filter-select" id="typeFilter" onchange="handleTypeFilterChange()">
+            <option value="all">All</option>
+            <option value="external">External</option>
+            <option value="internal">Internal</option>
+        </select>
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-item">
+        <label class="filter-label">
+            <i class="fas fa-tasks"></i>
+            Status
+        </label>
+        <select class="filter-select" id="statusFilter" onchange="handleStatusFilterChange()">
+            <option value="all">All</option>
+            <option value="in-progress">In Progress</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+    </div>
+
+    <!-- From Date -->
+    <div class="filter-item">
+        <label class="filter-label">
+            From
+        </label>
+        <input type="date" id="fromDate" class="date-input">
+    </div>
+
+    <!-- To Date -->
+    <div class="filter-item">
+        <label class="filter-label">To</label>
+        <input type="date" id="toDate" class="date-input">
+    </div>
+
+    <!-- Clear Button -->
+    <div class="filter-item filter-item-btn">
+        <button class="clear-filters-btn" onclick="clearAllFilters()">
+            <i class="fas fa-times-circle"></i>
+            Clear Filters
+        </button>
+    </div>
+</div>
+
+
+
+            <!-- Maintenance Records Table -->
+            <div class="maintenance-table-section">
+                <div class="table-header">
+                    <div class="table-title">
+                        <i class="fas fa-tools"></i>
+                        Service Orders
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SO NUMBER</th>
+                                <th>TYPE</th>
+                                <th>PRODUCT</th>
+                                <th>SERVICE PROVIDER</th>
+                                <th>SENT DATE</th>
+                                <th>EXPECTED RETURN</th>
+                                <th>SERVICE COST</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="maintenanceTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="pagination-info" id="paginationInfo">Showing 0-0 of 0 records</div>
+                    <div class="pagination" id="pagination">
+                        <button class="pagination-btn" id="prevBtn" onclick="previousPage()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="pagination-numbers" id="paginationNumbers"></div>
+                        <button class="pagination-btn" id="nextBtn" onclick="nextPage()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Maintenance Modal -->
+    <div class="modal-overlay" id="maintenanceModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-tools"></i>
+                    <span id="modalTitleText">Create Service Order</span>
+                </div>
+                <button class="modal-close" onclick="closeMaintenanceModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="maintenanceForm">
+                    <input type="hidden" id="serviceType" value="external">
+
+                    <!-- External Service Fields -->
+                    <div id="externalServiceFields">
+                        <div class="form-group">
+                            <label>Service Vendor <span class="required">*</span></label>
+                            <select id="serviceVendor" class="form-control" required>
+                                <option value="">Select Service Vendor</option>
+                                <option value="VND-001">FixIt Engineers Pvt Ltd</option>
+                                <option value="VND-002">TechCare Services</option>
+                                <option value="VND-003">Industrial Repairs Co</option>
+                                <option value="VND-004">ProMaintain Solutions</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Internal Service Fields -->
+                    <div id="internalServiceFields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Service Person Name <span class="required">*</span></label>
+                                <input type="text" id="servicePersonName" class="form-control"
+                                    placeholder="Enter person name">
+                            </div>
+                            <div class="form-group">
+                                <label>Department <span class="required">*</span></label>
+                                <input type="text" id="serviceDepartment" class="form-control"
+                                    placeholder="Enter department">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number <span class="required">*</span></label>
+                            <input type="tel" id="servicePersonContact" class="form-control"
+                                placeholder="Enter contact number">
+                        </div>
+                    </div>
+
+                    <!-- Common Fields -->
+                    <div class="form-group">
+                        <label>Select Products <span class="required">*</span></label>
+                        <div id="productsContainer" class="products-container">
+                            <!-- Product items will be dynamically added here -->
+                        </div>
+                        <button type="button" class="add-item-btn" onclick="addMaintenanceProduct()">
+                            <i class="fas fa-plus"></i>
+                            Add Product
+                        </button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Maintenance Type <span class="required">*</span></label>
+                            <select id="maintenanceType" class="form-control" required>
+                                <option value="">Select Type</option>
+                                <option value="Preventive">Preventive</option>
+                                <option value="Corrective">Corrective</option>
+                                <option value="Emergency">Emergency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Return Date <span class="required">*</span></label>
+                            <input type="date" id="expectedReturnDate" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Estimated Service Cost</label>
+                            <input type="number" id="serviceCost" class="form-control"
+                                placeholder="Enter estimated cost" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Vehicle/Person Details</label>
+                            <input type="text" id="vehicleDetails" class="form-control"
+                                placeholder="Enter vehicle number or person details">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Issue Description / Remarks <span class="required">*</span></label>
+                        <textarea id="maintenanceRemarks" class="form-control" rows="3"
+                            placeholder="Describe the issue or maintenance requirement..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Proof/Issue Image</label>
+                        <input type="file" id="maintenanceProof" class="form-control" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeMaintenanceModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="submitMaintenance()">
+                    <i class="fas fa-paper-plane"></i>
+                    Send for Service
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Maintenance Details Modal -->
+    <div class="modal-overlay" id="viewMaintenanceModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Service Order Details
+                </div>
+                <button class="modal-close" onclick="closeViewMaintenanceModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewMaintenanceModalBody">
+                <!-- Maintenance details will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeViewMaintenanceModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mark as Returned Modal -->
+    <div class="modal-overlay" id="returnMaintenanceModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-undo"></i>
+                    Mark as Returned
+                </div>
+                <button class="modal-close" onclick="closeReturnMaintenanceModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="returnMaintenanceForm">
+                    <input type="hidden" id="returnMaintenanceId">
+
+                    <div class="form-group">
+                        <label>Return Status <span class="required">*</span></label>
+                        <select id="returnStatus" class="form-control" onchange="toggleScrapOption()" required>
+                            <option value="">Select Status</option>
+                            <option value="repaired">Repaired Successfully</option>
+                            <option value="not-repairable">Not Repairable</option>
+                        </select>
+                    </div>
+
+                    <div id="repairedFields" style="display: none;">
+                        <div class="form-group">
+                            <label>Final Service Cost <span class="required">*</span></label>
+                            <input type="number" id="finalServiceCost" class="form-control"
+                                placeholder="Enter final cost" min="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Rate Vendor Service (1-5) <span class="required">*</span></label>
+                            <div class="rating-selector">
+                                <button type="button" class="rating-btn" data-rating="1" onclick="selectRating(1)">
+                                    <i class="fas fa-star"></i>
+                                    <span>1</span>
+                                </button>
+                                <button type="button" class="rating-btn" data-rating="2" onclick="selectRating(2)">
+                                    <i class="fas fa-star"></i>
+                                    <span>2</span>
+                                </button>
+                                <button type="button" class="rating-btn" data-rating="3" onclick="selectRating(3)">
+                                    <i class="fas fa-star"></i>
+                                    <span>3</span>
+                                </button>
+                                <button type="button" class="rating-btn" data-rating="4" onclick="selectRating(4)">
+                                    <i class="fas fa-star"></i>
+                                    <span>4</span>
+                                </button>
+                                <button type="button" class="rating-btn" data-rating="5" onclick="selectRating(5)">
+                                    <i class="fas fa-star"></i>
+                                    <span>5</span>
+                                </button>
+                            </div>
+                            <input type="hidden" id="vendorRating">
+                        </div>
+                    </div>
+
+                    <div id="notRepairableFields" style="display: none;">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            This product will be moved to scrap management
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Return Remarks <span class="required">*</span></label>
+                        <textarea id="returnRemarks" class="form-control" rows="3"
+                            placeholder="Enter remarks about the return..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Return Proof Image</label>
+                        <input type="file" id="returnProof" class="form-control" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeReturnMaintenanceModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="submitReturn()">
+                    <i class="fas fa-check"></i>
+                    Confirm Return
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conversation Modal -->
+    <div class="modal-overlay" id="conversationModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-comments"></i>
+                    Service Order Conversation
+                </div>
+                <button class="modal-close" onclick="closeConversationModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="conversation-container" id="conversationContainer">
+                    <!-- Conversation messages will be displayed here -->
+                </div>
+                <div class="conversation-input">
+                    <textarea id="conversationMessage" class="form-control" rows="2"
+                        placeholder="Type your message..."></textarea>
+                    <button class="modal-btn modal-btn-primary" onclick="sendConversationMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                        Send
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeConversationModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Action completed successfully!</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="./js/maintenance.js"></script>
+</body>
+
+</html>

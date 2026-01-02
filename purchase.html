@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchase Management - Inventory System</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/purchase.css" />
+  </head>
+
+  <body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="logo">
+          <i class="fas fa-boxes"></i>
+          <span class="logo-text">Inventory System</span>
+        </a>
+      </div>
+
+      <!-- Global Search -->
+      <div class="global-search">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="globalSearchInput"
+            class="search-input"
+            placeholder="Search anything..."
+          />
+          <button class="search-clear" id="clearSearch" style="display: none">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-results" id="searchResults" style="display: none">
+          <!-- Search results will appear here -->
+        </div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="dashboard.html" class="nav-link">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./vendor.html" class="nav-link">
+              <i class="fas fa-store"></i>
+              <span>Vendor</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./product.html" class="nav-link">
+              <i class="fas fa-box"></i>
+              <span>Products</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./purchase.html" class="nav-link active">
+              <i class="fas fa-shopping-cart"></i>
+              <span>Purchase</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./inventory.html" class="nav-link">
+              <i class="fas fa-warehouse"></i>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cash-register"></i>
+              <span>Shopkeeper</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-recycle"></i>
+              <span>Scrap Management</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-tools"></i>
+              <span>Maintenance</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./reports.html" class="nav-link">
+              <i class="fas fa-file-alt"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <!-- Main Dashboard Container -->
+    <div class="dashboard-container">
+      <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="header-content">
+            <div class="header-title-section">
+              <h1 class="page-title">
+                <i class="fas fa-shopping-cart"></i>
+                Purchase Management
+              </h1>
+              <p class="page-subtitle">
+                Manage purchase orders, GRN, vendor transactions, and
+                auto-generate POs based on stock levels
+              </p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openCreatePOModal()">
+                <i class="fas fa-plus"></i>
+                Create Purchase Order
+              </button>
+              <button class="btn btn-success" onclick="openGRNModal()">
+                <i class="fas fa-clipboard-check"></i>
+                Create GRN
+              </button>
+              <button class="btn btn-secondary" onclick="exportToExcel()">
+                <i class="fas fa-file-excel"></i>
+                Export Excel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="stats-section">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #0cc0bc, #076a70)"
+                >
+                  <i class="fas fa-file-invoice"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Total Purchase Orders</div>
+                  <div class="stat-value" id="totalPOs">0</div>
+                  <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span id="totalPOsChange">0 this month</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #fdcb6e, #e1b844)"
+                >
+                  <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Pending Approvals</div>
+                  <div class="stat-value" id="pendingPOs">0</div>
+                  <div class="stat-change warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Needs Attention</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #00b894, #00a085)"
+                >
+                  <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">GRNs Generated</div>
+                  <div class="stat-value" id="totalGRNs">0</div>
+                  <div class="stat-change positive">
+                    <i class="fas fa-check"></i>
+                    <span id="totalGRNsChange">0 this month</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #3498db, #2874a6)"
+                >
+                  <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Audit Items</div>
+                  <div class="stat-value" id="auditItems">0</div>
+                  <div class="stat-change negative">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Failed Deliveries</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="card filters-section">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-filter"></i>
+              Filters
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="filter-grid">
+              <div class="filter-group">
+                <label class="filter-label">Search PO/GRN</label>
+                <input
+                  type="text"
+                  class="filter-input"
+                  id="searchInput"
+                  placeholder="Search by PO number, vendor..."
+                />
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Vendor</label>
+                <select class="filter-select" id="filterVendor">
+                  <option value="">All Vendors</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Status</label>
+                <select class="filter-select" id="filterStatus">
+                  <option value="">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Date From</label>
+                <input type="date" class="filter-input" id="dateFrom" />
+              </div>
+              <div class="filter-group">
+                <label class="filter-label">Date To</label>
+                <input type="date" class="filter-input" id="dateTo" />
+              </div>
+              <div class="filter-group">
+                <button
+                  class="btn btn-primary btn-block"
+                  onclick="applyFilters()"
+                >
+                  <i class="fas fa-filter"></i>
+                  Apply Filters
+                </button>
+              </div>
+              <div class="filter-group">
+                <button
+                  class="btn btn-secondary btn-block"
+                  onclick="clearFilters()"
+                >
+                  <i class="fas fa-times"></i>
+                  Clear All
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Purchase Orders Table -->
+        <div class="card table-section">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-shopping-cart"></i>
+              Purchase Orders & GRN
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-sm btn-secondary" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrapper">
+              <table class="data-table" id="purchaseTable">
+                <thead>
+                  <tr>
+                    <th>PO NUMBER</th>
+                    <th>GRN NUMBER</th>
+                    <th>PURCHASE DATE</th>
+                    <th>VENDOR</th>
+                    <th>PRODUCTS</th>
+                    <th>QUANTITY</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                  </tr>
+                </thead>
+                <tbody id="purchaseTableBody">
+                  <tr>
+                    <td colspan="8" class="loading-state">
+                      <i class="fas fa-spinner fa-spin"></i>
+                      <h3>Loading Purchase Orders...</h3>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+          </div>
+        </div>
+
+        <!-- Audit Section -->
+        <div class="card audit-section" id="auditSection" style="display: none">
+          <div class="card-header">
+            <div class="card-title">
+              <i class="fas fa-exclamation-triangle"></i>
+              Audit Trail - Failed/Damaged Products
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrapper">
+              <table class="data-table" id="auditTable">
+                <thead>
+                  <tr>
+                    <th>PO NUMBER</th>
+                    <th>GRN NUMBER</th>
+                    <th>PRODUCT</th>
+                    <th>ORDERED QTY</th>
+                    <th>RECEIVED QTY</th>
+                    <th>ISSUE TYPE</th>
+                    <th>REMARKS</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL 1: CREATE/EDIT PURCHASE ORDER -->
+    <!-- ============================================================================ -->
+    <div class="modal" id="purchaseModal">
+      <div class="modal-overlay" onclick="closePurchaseModal()"></div>
+      <div class="modal-container modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title">Create Purchase Order</h2>
+            <button class="modal-close" onclick="closePurchaseModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form
+              id="purchaseForm"
+              onsubmit="event.preventDefault(); savePurchaseOrder();"
+            >
+              <!-- Section 1: Purchase Order Details -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-file-invoice"></i>
+                  Purchase Order Details
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">PO Number (Auto-Generated)</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="poNumber"
+                      readonly
+                      style="background: var(--bg-tertiary)"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Purchase Date<span class="required">*</span></label
+                    >
+                    <input
+                      type="date"
+                      class="form-input"
+                      id="purchaseDate"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Expected Delivery Date</label>
+                    <input type="date" class="form-input" id="expectedDate" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Auto-Generate PO</label>
+                    <select class="form-select" id="autoGenerate">
+                      <option value="no">No</option>
+                      <option value="yes">Yes</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Vendor Information -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-truck"></i>
+                  Vendor Information
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Select Vendor<span class="required">*</span></label
+                    >
+                    <select
+                      class="form-select"
+                      id="vendorSelect"
+                      required
+                      onchange="updateVendorInfo()"
+                    >
+                      <option value="">Choose Vendor</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Contact Number</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="vendorContact"
+                      readonly
+                      style="background: var(--bg-tertiary)"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input
+                      type="email"
+                      class="form-input"
+                      id="vendorEmail"
+                      readonly
+                      style="background: var(--bg-tertiary)"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Products & Items -->
+              <div class="form-section">
+                <div
+                  class="form-section-title"
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                >
+                  <span><i class="fas fa-boxes"></i> Products & Items</span>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    onclick="addProductRow()"
+                  >
+                    <i class="fas fa-plus"></i> Add Product
+                  </button>
+                </div>
+                <div id="productsContainer" style="margin-top: 12px"></div>
+              </div>
+
+              <!-- Section 4: Additional Notes -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-sticky-note"></i>
+                  Additional Notes
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Special Instructions / Notes</label>
+                  <textarea
+                    class="form-textarea"
+                    id="specialNotes"
+                    placeholder="Enter special instructions..."
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closePurchaseModal()"
+            >
+              <i class="fas fa-times"></i> Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="savePurchaseOrder()"
+            >
+              <i class="fas fa-check"></i> Create Purchase Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL 2: CREATE GRN (GOODS RECEIVED NOTE) -->
+    <!-- ============================================================================ -->
+    <div class="modal" id="grnModal">
+      <div class="modal-overlay" onclick="closeGRNModal()"></div>
+      <div class="modal-container modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title">Create Goods Received Note (GRN)</h2>
+            <button class="modal-close" onclick="closeGRNModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form id="grnForm" onsubmit="event.preventDefault(); saveGRN();">
+              <!-- Section 1: GRN Details -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-clipboard-check"></i>
+                  GRN Details
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label"
+                      >GRN Number (Auto-Generated)</label
+                    >
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="grnNumber"
+                      readonly
+                      style="background: var(--bg-tertiary)"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Select PO Number<span class="required">*</span></label
+                    >
+                    <select
+                      class="form-select"
+                      id="grnPONumber"
+                      required
+                      onchange="loadPODetails()"
+                    >
+                      <option value="">Choose PO</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Received Date<span class="required">*</span></label
+                    >
+                    <input
+                      type="date"
+                      class="form-input"
+                      id="receivedDate"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Transport Details -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-truck"></i>
+                  Transport Details
+                </div>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Vehicle Number<span class="required">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="vehicleNumber"
+                      placeholder="e.g., TN01AB1234"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Transport Name</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="transportName"
+                      placeholder="e.g., Blue Dart"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >LR Number<span class="required">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="lrNumber"
+                      placeholder="Lorry Receipt Number"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Product Verification -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-boxes"></i>
+                  Product Verification (No Prices Shown)
+                </div>
+                <div class="form-info">
+                  <i class="fas fa-info-circle"></i>
+                  <span
+                    >Compare ordered quantity with received quantity. Mark
+                    products as received, damaged, or missing.</span
+                  >
+                </div>
+                <div id="grnProductsContainer" style="margin-top: 12px">
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 30px;
+                      color: var(--text-muted);
+                    "
+                  >
+                    <i
+                      class="fas fa-arrow-up"
+                      style="font-size: 32px; margin-bottom: 10px"
+                    ></i>
+                    <p>
+                      Select a PO Number above to load products for verification
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 4: Remarks -->
+              <div class="form-section">
+                <div class="form-section-title">
+                  <i class="fas fa-comment-alt"></i>
+                  Remarks
+                </div>
+                <div class="form-group">
+                  <label class="form-label">GRN Remarks / Notes</label>
+                  <textarea
+                    class="form-textarea"
+                    id="grnRemarks"
+                    placeholder="Add remarks..."
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeGRNModal()"
+            >
+              <i class="fas fa-times"></i> Cancel
+            </button>
+            <button type="button" class="btn btn-success" onclick="saveGRN()">
+              <i class="fas fa-save"></i> Save GRN
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="printGRN()"
+              id="printGRNBtn"
+              style="display: none"
+            >
+              <i class="fas fa-print"></i> Print GRN
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL 3: VIEW PURCHASE ORDER DETAILS - FIXED STRUCTURE -->
+    <!-- ============================================================================ -->
+    <div class="modal" id="viewPOModal">
+      <div class="modal-overlay" onclick="closeViewPOModal()"></div>
+      <div class="modal-container modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title">
+              <i class="fas fa-file-invoice"></i>
+              Purchase Order Details
+            </h2>
+            <button class="modal-close" onclick="closeViewPOModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body view-modal-body" id="viewPOContent">
+            <!-- Content populated by JavaScript viewPurchaseOrder() function -->
+            <div
+              class="loading-placeholder"
+              style="
+                text-align: center;
+                padding: 40px;
+                color: var(--text-muted);
+              "
+            >
+              <i class="fas fa-spinner fa-spin" style="font-size: 40px"></i>
+              <p style="margin-top: 16px">Loading purchase order details...</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeViewPOModal()"
+            >
+              <i class="fas fa-times"></i> Close
+            </button>
+            <button type="button" class="btn btn-primary" onclick="printPO()">
+              <i class="fas fa-print"></i> Print PO
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================================ -->
+    <!-- MODAL 4: VIEW GRN DETAILS - FIXED STRUCTURE -->
+    <!-- ============================================================================ -->
+    <div class="modal" id="viewGRNModal">
+      <div class="modal-overlay" onclick="closeViewGRNModal()"></div>
+      <div class="modal-container modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title">
+              <i class="fas fa-clipboard-check"></i>
+              GRN Details
+            </h2>
+            <button class="modal-close" onclick="closeViewGRNModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body view-modal-body" id="viewGRNContent">
+            <!-- Content populated by JavaScript viewGRN() function -->
+            <div
+              class="loading-placeholder"
+              style="
+                text-align: center;
+                padding: 40px;
+                color: var(--text-muted);
+              "
+            >
+              <i class="fas fa-spinner fa-spin" style="font-size: 40px"></i>
+              <p style="margin-top: 16px">Loading GRN details...</p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              onclick="closeViewGRNModal()"
+            >
+              <i class="fas fa-times"></i> Close
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              onclick="printGRNDetails()"
+            >
+              <i class="fas fa-print"></i> Print GRN
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <i class="fas fa-check-circle"></i>
+      <span id="toastMessage">Operation completed successfully!</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="./js/purchase.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+  </body>
+</html>

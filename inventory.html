@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management - Stock Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="./css/inventory.css">
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="logo">
+                <i class="fas fa-boxes"></i>
+                <span class="logo-text">Inventory System</span>
+            </a>
+        </div>
+
+        <!-- Global Search -->
+        <div class="global-search">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearchInput" class="search-input" placeholder="Search anything...">
+                <button class="search-clear" id="clearSearch" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="search-results" id="searchResults" style="display: none;">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="./vendor.html" class="nav-link">
+                        <i class="fas fa-store"></i>
+                        <span>Vendor</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="./product.html" class="nav-link">
+                        <i class="fas fa-box"></i>
+                        <span>Products</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="./purchase.html" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Purchase</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="inventory.html" class="nav-link active">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cash-register"></i>
+                        <span>Shopkeeper</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-recycle"></i>
+                        <span>Scrap Management</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-tools"></i>
+                        <span>Maintenance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="./reports.html" class="nav-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <main class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="welcome-section">
+                    <h1>Stock Management</h1>
+                    <p>Monitor and manage your inventory movements</p>
+                    <div class="realtime-indicator">
+                        <span class="realtime-dot"></span>
+                        <span>Real-time Data</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <select class="time-period-select" id="timePeriod">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                    <button class="action-btn" onclick="openStockInModal()">
+                        <i class="fas fa-plus"></i> Stock In
+                    </button>
+                    <button class="action-btn secondary" onclick="openStockOutModal()">
+                        <i class="fas fa-minus"></i> Stock Out
+                    </button>
+                    <button class="action-btn warning" onclick="openRequestModal()">
+                        <i class="fas fa-clipboard-list"></i> Request
+                    </button>
+                    <button class="action-btn success" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i> Export
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">
+                            <i class="fas fa-boxes"></i>
+                            Total Stock Items
+                        </div>
+                    </div>
+                    <div class="stat-value" id="totalStockValue">245</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +12.5% from last month
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">
+                            <i class="fas fa-arrow-down"></i>
+                            Stock In (This Month)
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stockInValue">156</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +8.3% from last month
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">
+                            <i class="fas fa-arrow-up"></i>
+                            Stock Out (This Month)
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stockOutValue">89</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i> +5.2% from last month
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Low Stock Items
+                        </div>
+                    </div>
+                    <div class="stat-value" id="lowStockValue">18</div>
+                    <div class="stat-change warning">
+                        <i class="fas fa-exclamation-circle"></i> Needs attention
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Filters -->
+            <div class="quick-filters">
+                <button class="quick-filter-btn active" onclick="filterStockData('all')">
+                    <i class="fas fa-th-large"></i> All
+                </button>
+                <button class="quick-filter-btn inward" onclick="filterStockData('in')">
+                    <i class="fas fa-arrow-down"></i> Stock In
+                </button>
+                <button class="quick-filter-btn outward" onclick="filterStockData('out')">
+                    <i class="fas fa-arrow-up"></i> Stock Out
+                </button>
+                <button class="quick-filter-btn low-stock" onclick="filterStockData('low')">
+                    <i class="fas fa-exclamation-triangle"></i> Low Stock
+                </button>
+            </div>
+
+            <!-- Stock In/Out Table -->
+            <div class="stock-table-container">
+                <div class="table-header">
+                    <div class="table-title">
+                        <i class="fas fa-exchange-alt"></i>
+                        Recent Stock Movements
+                    </div>
+                </div>
+                <div class="table-content">
+                    <table>
+                        <thead>
+                            <tr id="tableHeaders">
+                                <th>Product Image</th>
+                                <th>Product Name</th>
+                                <th>In/Out Badge</th>
+                                <th>Reason</th>
+                                <th>Product List</th>
+                                <th>Warehouse Keeper</th>
+                                <th>Updated Time</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody">
+                            <!-- Row 1 -->
+                            <tr>
+                                <td>
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" 
+                                         alt="Wireless Headphones" 
+                                         class="product-image" />
+                                </td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Wireless Headphones</div>
+                                        <div class="product-sku">SKU: 001</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="movement-badge inward">
+                                        <i class="fas fa-arrow-down"></i>
+                                        Stock In
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="reason-info">
+                                        <div class="reason-detail">New shipment from vendor</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="product-list">
+                                        <div class="product-list-item-simple">
+                                            <div class="product-list-name">Wireless Headphones</div>
+                                            <div class="product-list-qty">50 units</div>
+                                        </div>
+                                        <div class="product-quantity">Total: 50 units</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="keeper-info">
+                                        <div class="keeper-name">John Smith</div>
+                                        <div class="keeper-id">ID: WK-001</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="time-info">
+                                        <div class="update-time">Dec 29, 2025, 10:30 AM</div>
+                                        <div class="time-ago">30m ago</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn-sm view" onclick="viewStockDetails(1)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn-sm edit" onclick="editStockMovement(1)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Row 2 -->
+                            <tr>
+                                <td>
+                                    <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=200&h=200&fit=crop" 
+                                         alt="Office Chair" 
+                                         class="product-image" />
+                                </td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Ergonomic Office Chair</div>
+                                        <div class="product-sku">SKU: 002</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="movement-badge outward">
+                                        <i class="fas fa-arrow-up"></i>
+                                        Stock Out
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="reason-info">
+                                        <div class="reason-detail">Customer order fulfillment</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="product-list">
+                                        <div class="product-list-item-simple">
+                                            <div class="product-list-name">Ergonomic Office Chair</div>
+                                            <div class="product-list-qty">15 units</div>
+                                        </div>
+                                        <div class="product-quantity">Total: 15 units</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="keeper-info">
+                                        <div class="keeper-name">Sarah Johnson</div>
+                                        <div class="keeper-id">ID: WK-002</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="time-info">
+                                        <div class="update-time">Dec 29, 2025, 09:15 AM</div>
+                                        <div class="time-ago">2h ago</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn-sm view" onclick="viewStockDetails(2)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn-sm edit" onclick="editStockMovement(2)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Row 3 -->
+                            <tr>
+                                <td>
+                                    <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=200&h=200&fit=crop" 
+                                         alt="Laptop" 
+                                         class="product-image" />
+                                </td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Dell Laptop 15 inch</div>
+                                        <div class="product-sku">SKU: 003</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="movement-badge inward">
+                                        <i class="fas fa-arrow-down"></i>
+                                        Stock In
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="reason-info">
+                                        <div class="reason-detail">Vendor purchase order received</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="product-list">
+                                        <div class="product-list-item-simple">
+                                            <div class="product-list-name">Dell Laptop 15 inch</div>
+                                            <div class="product-list-qty">25 units</div>
+                                        </div>
+                                        <div class="product-quantity">Total: 25 units</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="keeper-info">
+                                        <div class="keeper-name">Michael Brown</div>
+                                        <div class="keeper-id">ID: WK-003</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="time-info">
+                                        <div class="update-time">Dec 28, 2025, 04:45 PM</div>
+                                        <div class="time-ago">1d ago</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn-sm view" onclick="viewStockDetails(3)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn-sm edit" onclick="editStockMovement(3)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Row 4 -->
+                            <tr>
+                                <td>
+                                    <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=200&fit=crop" 
+                                         alt="Water Bottle" 
+                                         class="product-image" />
+                                </td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Stainless Steel Water Bottle</div>
+                                        <div class="product-sku">SKU: 004</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="movement-badge inward">
+                                        <i class="fas fa-arrow-down"></i>
+                                        Stock In
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="reason-info">
+                                        <div class="reason-detail">Replenishment order</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="product-list">
+                                        <div class="product-list-item-simple">
+                                            <div class="product-list-name">Stainless Steel Water Bottle</div>
+                                            <div class="product-list-qty">100 units</div>
+                                        </div>
+                                        <div class="product-quantity">Total: 100 units</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="keeper-info">
+                                        <div class="keeper-name">Emily Davis</div>
+                                        <div class="keeper-id">ID: WK-004</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="time-info">
+                                        <div class="update-time">Dec 28, 2025, 02:20 PM</div>
+                                        <div class="time-ago">1d ago</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn-sm view" onclick="viewStockDetails(4)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn-sm edit" onclick="editStockMovement(4)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Row 5 -->
+                            <tr>
+                                <td>
+                                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop" 
+                                         alt="Running Shoes" 
+                                         class="product-image" />
+                                </td>
+                                <td>
+                                    <div class="product-info">
+                                        <div class="product-name">Nike Running Shoes</div>
+                                        <div class="product-sku">SKU: 005</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="movement-badge outward">
+                                        <i class="fas fa-arrow-up"></i>
+                                        Stock Out
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="reason-info">
+                                        <div class="reason-detail">Retail store transfer</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="product-list">
+                                        <div class="product-list-item-simple">
+                                            <div class="product-list-name">Nike Running Shoes</div>
+                                            <div class="product-list-qty">30 units</div>
+                                        </div>
+                                        <div class="product-quantity">Total: 30 units</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="keeper-info">
+                                        <div class="keeper-name">David Wilson</div>
+                                        <div class="keeper-id">ID: WK-005</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="time-info">
+                                        <div class="update-time">Dec 27, 2025, 11:00 AM</div>
+                                        <div class="time-ago">2d ago</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="action-btn-sm view" onclick="viewStockDetails(5)" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="action-btn-sm edit" onclick="editStockMovement(5)" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div id="stockTablePagination" class="pagination">
+                        <button class="pagination-btn" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">3</button>
+                        <button class="pagination-btn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stock Cards Section -->
+            <div class="stock-cards-wrapper">
+                <div class="stock-cards-section">
+                    <!-- All Stocks Card -->
+                    <div class="stock-card-container">
+                        <div class="stock-card-header">
+                            <div class="stock-card-title">
+                                <i class="fas fa-warehouse"></i>
+                                All Stock Items
+                            </div>
+                        </div>
+                        <div class="stock-card-content">
+                            <div class="stock-list" id="allStocksList">
+                                <!-- Stock Item 1 -->
+                                <div class="stock-item" onclick="viewStockDetails(1)">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" 
+                                         alt="Wireless Headphones" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Wireless Headphones</div>
+                                        <div class="stock-item-vendor">John Smith</div>
+                                        <div class="stock-item-details">SI-0001</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty in">50</span>
+                                            <span>units</span>
+                                        </div>
+                                        <div class="stock-status-badge in">
+                                            <div class="status-dot in"></div>
+                                            Stock In
+                                        </div>
+                                        <div class="stock-item-time">Dec 29, 10:30 AM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Stock Item 2 -->
+                                <div class="stock-item" onclick="viewStockDetails(2)">
+                                    <img src="https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=200&h=200&fit=crop" 
+                                         alt="Office Chair" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Ergonomic Office Chair</div>
+                                        <div class="stock-item-vendor">Sarah Johnson</div>
+                                        <div class="stock-item-details">SI-0002</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty out">15</span>
+                                            <span>units</span>
+                                        </div>
+                                        <div class="stock-status-badge out">
+                                            <div class="status-dot out"></div>
+                                            Stock Out
+                                        </div>
+                                        <div class="stock-item-time">Dec 29, 09:15 AM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Stock Item 3 -->
+                                <div class="stock-item" onclick="viewStockDetails(3)">
+                                    <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=200&h=200&fit=crop" 
+                                         alt="Laptop" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Dell Laptop 15 inch</div>
+                                        <div class="stock-item-vendor">Michael Brown</div>
+                                        <div class="stock-item-details">SI-0003</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty in">25</span>
+                                            <span>units</span>
+                                        </div>
+                                        <div class="stock-status-badge in">
+                                            <div class="status-dot in"></div>
+                                            Stock In
+                                        </div>
+                                        <div class="stock-item-time">Dec 28, 04:45 PM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Stock Item 4 -->
+                                <div class="stock-item" onclick="viewStockDetails(4)">
+                                    <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=200&h=200&fit=crop" 
+                                         alt="Water Bottle" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Stainless Steel Water Bottle</div>
+                                        <div class="stock-item-vendor">Emily Davis</div>
+                                        <div class="stock-item-details">SI-0004</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty in">100</span>
+                                            <span>units</span>
+                                        </div>
+                                        <div class="stock-status-badge in">
+                                            <div class="status-dot in"></div>
+                                            Stock In
+                                        </div>
+                                        <div class="stock-item-time">Dec 28, 02:20 PM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Stock Item 5 -->
+                                <div class="stock-item" onclick="viewStockDetails(5)">
+                                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=200&h=200&fit=crop" 
+                                         alt="Running Shoes" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Nike Running Shoes</div>
+                                        <div class="stock-item-vendor">David Wilson</div>
+                                        <div class="stock-item-details">SI-0005</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty out">30</span>
+                                            <span>units</span>
+                                        </div>
+                                        <div class="stock-status-badge out">
+                                            <div class="status-dot out"></div>
+                                            Stock Out
+                                        </div>
+                                        <div class="stock-item-time">Dec 27, 11:00 AM</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Card -->
+                    <div class="stock-card-container critical">
+                        <div class="stock-card-header">
+                            <div class="stock-card-title">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Low Stock Alerts
+                            </div>
+                        </div>
+                        <div class="stock-card-content">
+                            <div class="stock-list" id="lowStocksList">
+                                <!-- Low Stock Item 1 -->
+                                <div class="stock-item" onclick="viewLowStockProductDetails(101)">
+                                    <img src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=200&h=200&fit=crop" 
+                                         alt="Mouse" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Wireless Mouse</div>
+                                        <div class="stock-item-vendor">Electronics</div>
+                                        <div class="stock-item-details">SKU: 101</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty low">5</span>
+                                            <span class="min-qty">/ 20</span>
+                                        </div>
+                                        <div class="stock-status-badge low">
+                                            <div class="status-dot low"></div>
+                                            Low Stock
+                                        </div>
+                                        <div class="stock-item-time">Dec 29, 08:00 AM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Low Stock Item 2 -->
+                                <div class="stock-item" onclick="viewLowStockProductDetails(102)">
+                                    <img src="https://images.unsplash.com/photo-1585435557343-3b092031a831?w=200&h=200&fit=crop" 
+                                         alt="Keyboard" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Mechanical Keyboard</div>
+                                        <div class="stock-item-vendor">Electronics</div>
+                                        <div class="stock-item-details">SKU: 102</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty low">3</span>
+                                            <span class="min-qty">/ 15</span>
+                                        </div>
+                                        <div class="stock-status-badge low">
+                                            <div class="status-dot low"></div>
+                                            Low Stock
+                                        </div>
+                                        <div class="stock-item-time">Dec 28, 03:30 PM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Low Stock Item 3 -->
+                                <div class="stock-item" onclick="viewLowStockProductDetails(103)">
+                                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=200&h=200&fit=crop" 
+                                         alt="Smartwatch" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">Smart Watch Series 5</div>
+                                        <div class="stock-item-vendor">Wearables</div>
+                                        <div class="stock-item-details">SKU: 103</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty critical">0</span>
+                                            <span class="min-qty">/ 10</span>
+                                        </div>
+                                        <div class="stock-status-badge critical">
+                                            <div class="status-dot critical"></div>
+                                            Out of Stock
+                                        </div>
+                                        <div class="stock-item-time">Dec 28, 12:00 PM</div>
+                                    </div>
+                                </div>
+
+                                <!-- Low Stock Item 4 -->
+                                <div class="stock-item" onclick="viewLowStockProductDetails(104)">
+                                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=200&h=200&fit=crop" 
+                                         alt="USB Cable" 
+                                         class="stock-item-image" />
+                                    <div class="stock-item-info">
+                                        <div class="stock-item-name">USB-C Cable 2m</div>
+                                        <div class="stock-item-vendor">Accessories</div>
+                                        <div class="stock-item-details">SKU: 104</div>
+                                    </div>
+                                    <div class="stock-item-right">
+                                        <div class="stock-item-qty">
+                                            <span class="available-qty low">8</span>
+                                            <span class="min-qty">/ 50</span>
+                                        </div>
+                                        <div class="stock-status-badge low">
+                                            <div class="status-dot low"></div>
+                                            Low Stock
+                                        </div>
+                                        <div class="stock-item-time">Dec 27, 05:15 PM</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- View Stock Details Modal -->
+    <div class="modal" id="viewStockModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Stock Movement Details
+                </h2>
+                <button class="modal-close" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content-grid">
+                    <div class="modal-left-section">
+                        <div class="product-image-large">
+                            <img id="viewProductImage" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" alt="Product">
+                        </div>
+                        <div id="viewMovementBadge" class="movement-badge-large inward">
+                            <i class="fas fa-arrow-down"></i>
+                            Stock In
+                        </div>
+                    </div>
+
+                    <div class="modal-right-section">
+                        <div class="detail-section">
+                            <h3>Product Information</h3>
+                            <div class="detail-row">
+                                <span class="detail-label">Product Name:</span>
+                                <span class="detail-value" id="viewProductName">Wireless Headphones</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">SKU:</span>
+                                <span class="detail-value" id="viewProductSKU">SKU-001</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Quantity:</span>
+                                <span class="detail-value" id="viewQuantity">50 units</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>Movement Details</h3>
+                            <div class="detail-row">
+                                <span class="detail-label">Reason:</span>
+                                <span class="detail-value" id="viewReason">New Shipment</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Details:</span>
+                                <span class="detail-value" id="viewReasonDetail">New shipment from vendor</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Date & Time:</span>
+                                <span class="detail-value" id="viewDateTime">Mon, Dec 29, 2025, 10:30:00 AM</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h3>Personnel Information</h3>
+                            <div class="detail-row">
+                                <span class="detail-label">Warehouse Keeper:</span>
+                                <span class="detail-value" id="viewWarehouseKeeper">John Smith</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Phone:</span>
+                                <span class="detail-value" id="viewPhoneNumber">+1 234-567-8900</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Vendor:</span>
+                                <span class="detail-value" id="viewVendor">Tech Supplies Inc.</span>
+                            </div>
+                        </div>
+
+                        <div class="product-list-section">
+                            <h4>All Products in This Movement</h4>
+                            <div id="viewProductList">
+                                <div class="product-list-item">
+                                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=200&h=200&fit=crop" 
+                                         alt="Wireless Headphones" 
+                                         class="product-list-image" />
+                                    <div class="product-list-info">
+                                        <div class="product-list-name">Wireless Headphones</div>
+                                        <div class="product-list-sku">SKU: 001</div>
+                                        <div class="product-list-qty">Quantity: 50 units</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closeViewModal()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+                <button class="modal-btn primary" onclick="printDetails()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Stock Modal -->
+    <div class="modal" id="editStockModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-edit"></i>
+                    Edit Stock Movement
+                </h2>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editStockForm">
+                    <div class="mobile-form-group">
+                        <label>Movement Type</label>
+                        <select id="editMovementType" class="form-input">
+                            <option value="in">Stock In</option>
+                            <option value="out">Stock Out</option>
+                        </select>
+                    </div>
+
+                    <div class="mobile-form-group">
+                        <label>Reason / Notes</label>
+                        <textarea id="editReasonDetail" class="form-input" rows="4">New shipment from vendor</textarea>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Read-Only Information</h3>
+                        <div class="detail-row">
+                            <span class="detail-label">Warehouse Keeper:</span>
+                            <span class="detail-value" id="editWarehouseKeeper">John Smith</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Vendor:</span>
+                            <span class="detail-value" id="editVendor">Tech Supplies Inc.</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Created At:</span>
+                            <span class="detail-value" id="editCreatedAt">Mon, Dec 29, 2025, 10:30:00 AM</span>
+                        </div>
+                    </div>
+
+                    <div class="product-list-section">
+                        <h4>Products</h4>
+                        <div id="editProductsList">
+                            <div class="product-item">
+                                <div class="product-header">
+                                    <span class="product-name">Wireless Headphones</span>
+                                    <span class="product-sku">SKU: 001</span>
+                                </div>
+                                <div class="product-details">
+                                    <div class="mobile-form-group">
+                                        <label>Current Qty: 150 units</label>
+                                    </div>
+                                    <div class="mobile-form-group">
+                                        <label>Movement Quantity*</label>
+                                        <input type="number" 
+                                               class="form-input product-quantity" 
+                                               data-product-id="1"
+                                               value="50"
+                                               min="1" 
+                                               required />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn secondary" onclick="closeEditModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="modal-btn primary" onclick="saveStockChanges()">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- STOCK IN MODAL - COMPLETE 3-STEP WIZARD -->
+    <!-- ============================================ -->
+    <div class="mobile-modal" id="stockInModal">
+        <div class="mobile-container mobile-container-wide">
+            
+            <!-- Step 1: Product Selection -->
+            <div class="mobile-step active" id="stockInStep1">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="closeStockInModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <h2 class="mobile-title">Stock In</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Search Section -->
+                    <div class="mobile-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search products..." 
+                               id="stockInSearch" 
+                               onkeyup="filterStockInProducts()">
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div class="mobile-category">
+                        <i class="fas fa-layer-group"></i>
+                        <select id="stockInCategory" onchange="filterStockInProducts()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="books">Books</option>
+                            <option value="tools">Tools</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <!-- Products List -->
+                    <div class="mobile-products" id="stockInProductsList">
+                        <!-- Products will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Bottom Section -->
+                <div class="mobile-bottom">
+                    <div class="mobile-selected">
+                        <span>Selected Items</span>
+                        <span id="stockInSelectedCount">0 items</span>
+                    </div>
+                    <button class="mobile-btn-primary" 
+                            id="stockInContinueBtn" 
+                            onclick="goToStockInDetails()" 
+                            disabled>
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Details & Vendor Selection -->
+            <div class="mobile-step" id="stockInStep2">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="backToStockInProducts()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="mobile-title">Stock In Details</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Selected Products Summary -->
+                    <div class="mobile-section">
+                        <h3><i class="fas fa-box"></i> Selected Products</h3>
+                        <div id="stockInSelectedProducts">
+                            <!-- Selected products will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Form Section -->
+                    <div class="mobile-form">
+                        <!-- Title -->
+                        <div class="mobile-form-group">
+                            <label for="stockInTitle">Title</label>
+                            <input type="text" id="stockInTitle" 
+                                   placeholder="Enter stock in title..." required>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mobile-form-group">
+                            <label for="stockInDescription">Description</label>
+                            <textarea id="stockInDescription" 
+                                      placeholder="Enter detailed description..." required></textarea>
+                        </div>
+                        
+                        <!-- Vendor Selection -->
+                        <div class="mobile-form-group">
+                            <label for="stockInVendor">Select Vendor</label>
+                            <div class="mobile-select-wrapper">
+                                <select id="stockInVendor" required 
+                                        onchange="handleVendorSelection('stockIn', this.value)">
+                                    <option value="">Choose a vendor...</option>
+                                    <!-- Vendors will be populated by JavaScript -->
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            
+                            <!-- View Ordered Items Button -->
+                            <button type="button" class="view-ordered-items-btn" 
+                                    id="stockInViewOrderedBtn" 
+                                    onclick="toggleOrderedItems('stockIn')" 
+                                    style="display: none;">
+                                <i class="fas fa-list-alt"></i> View Ordered Items by this Vendor
+                            </button>
+                            
+                            <!-- Ordered Items Section -->
+                            <div class="ordered-items-section" 
+                                 id="stockInOrderedItems" 
+                                 style="display: none;">
+                                <div class="ordered-items-header">
+                                    <div class="ordered-items-title">
+                                        <i class="fas fa-clipboard-list"></i> 
+                                        Ordered Items - <span id="stockInVendorName">Vendor</span>
+                                    </div>
+                                    <button class="close-ordered-items" 
+                                            onclick="closeOrderedItems('stockIn')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="ordered-items-list" id="stockInOrderedItemsList">
+                                    <!-- Ordered items will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Image Upload -->
+                        <div class="mobile-form-group">
+                            <label>Upload Images (Max 5)</label>
+                            <div class="mobile-image-upload">
+                                <input type="file" id="stockInImages" 
+                                       accept="image/*" multiple 
+                                       onchange="handleImageUpload('stockIn', this)">
+                                <div class="upload-area" 
+                                     onclick="document.getElementById('stockInImages').click()">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Tap to add photos</span>
+                                    <small>JPG, PNG (up to 5 images)</small>
+                                </div>
+                            </div>
+                            <div class="mobile-image-previews" id="stockInImagePreviews"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Request Summary -->
+                    <div class="mobile-summary">
+                        <h3><i class="fas fa-clipboard-list"></i> Summary</h3>
+                        <div class="summary-row">
+                            <span>Total Products</span>
+                            <span id="stockInTotalProducts">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Quantity</span>
+                            <span id="stockInTotalQuantity">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Operation Type</span>
+                            <span>Stock In</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Status</span>
+                            <span style="color: #00b894; font-weight: 600;">Ready to Submit</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mobile-buttons">
+                    <button class="mobile-btn-outline" onclick="backToStockInProducts()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="mobile-btn-primary" onclick="submitStockIn()">
+                        Submit <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Success -->
+            <div class="mobile-step" id="stockInStep3">
+                <div class="mobile-success">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Stock In Successful!</h2>
+                    <p>Your stock in operation has been completed successfully and saved to the system.</p>
+                    <div class="success-toast">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Auto-closing in 5 seconds...</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- STOCK OUT MODAL - COMPLETE 3-STEP WIZARD -->
+    <!-- ============================================ -->
+    <div class="mobile-modal" id="stockOutModal">
+        <div class="mobile-container mobile-container-wide">
+            
+            <!-- Step 1: Product Selection -->
+            <div class="mobile-step active" id="stockOutStep1">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="closeStockOutModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <h2 class="mobile-title">Stock Out</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Search Section -->
+                    <div class="mobile-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search products..." 
+                               id="stockOutSearch" 
+                               onkeyup="filterStockOutProducts()">
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div class="mobile-category">
+                        <i class="fas fa-layer-group"></i>
+                        <select id="stockOutCategory" onchange="filterStockOutProducts()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="books">Books</option>
+                            <option value="tools">Tools</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <!-- Products List -->
+                    <div class="mobile-products" id="stockOutProductsList">
+                        <!-- Products will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Bottom Section -->
+                <div class="mobile-bottom">
+                    <div class="mobile-selected">
+                        <span>Selected Items</span>
+                        <span id="stockOutSelectedCount">0 items</span>
+                    </div>
+                    <button class="mobile-btn-primary" 
+                            id="stockOutContinueBtn" 
+                            onclick="goToStockOutDetails()" 
+                            disabled>
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Details & Requester Selection -->
+            <div class="mobile-step" id="stockOutStep2">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="backToStockOutProducts()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="mobile-title">Stock Out Details</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Selected Products Summary -->
+                    <div class="mobile-section">
+                        <h3><i class="fas fa-box"></i> Selected Products</h3>
+                        <div id="stockOutSelectedProducts">
+                            <!-- Selected products will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Form Section -->
+                    <div class="mobile-form">
+                        <!-- Title -->
+                        <div class="mobile-form-group">
+                            <label for="stockOutTitle">Title</label>
+                            <input type="text" id="stockOutTitle" 
+                                   placeholder="Enter stock out title..." required>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mobile-form-group">
+                            <label for="stockOutDescription">Description</label>
+                            <textarea id="stockOutDescription" 
+                                      placeholder="Enter detailed description..." required></textarea>
+                        </div>
+                        
+                        <!-- Requester Selection -->
+                        <div class="mobile-form-group">
+                            <label for="stockOutRequester">Select Requester</label>
+                            <div class="mobile-select-wrapper">
+                                <select id="stockOutRequester" required 
+                                        onchange="handleRequesterSelection('stockOut', this.value)">
+                                    <option value="">Choose a requester...</option>
+                                    <!-- Requesters will be populated by JavaScript -->
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            
+                            <!-- View Requested Items Button -->
+                            <button type="button" class="view-ordered-items-btn" 
+                                    id="stockOutViewOrderedBtn" 
+                                    onclick="toggleOrderedItems('stockOut')" 
+                                    style="display: none;">
+                                <i class="fas fa-list-alt"></i> View Requested Items by this Requester
+                            </button>
+                            
+                            <!-- Requested Items Section -->
+                            <div class="ordered-items-section" 
+                                 id="stockOutOrderedItems" 
+                                 style="display: none;">
+                                <div class="ordered-items-header">
+                                    <div class="ordered-items-title">
+                                        <i class="fas fa-clipboard-list"></i> 
+                                        Requested Items - <span id="stockOutRequesterName">Requester</span>
+                                    </div>
+                                    <button class="close-ordered-items" 
+                                            onclick="closeOrderedItems('stockOut')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="ordered-items-list" id="stockOutOrderedItemsList">
+                                    <!-- Requested items will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Image Upload -->
+                        <div class="mobile-form-group">
+                            <label>Upload Images (Max 5)</label>
+                            <div class="mobile-image-upload">
+                                <input type="file" id="stockOutImages" 
+                                       accept="image/*" multiple 
+                                       onchange="handleImageUpload('stockOut', this)">
+                                <div class="upload-area" 
+                                     onclick="document.getElementById('stockOutImages').click()">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Tap to add photos</span>
+                                    <small>JPG, PNG (up to 5 images)</small>
+                                </div>
+                            </div>
+                            <div class="mobile-image-previews" id="stockOutImagePreviews"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Request Summary -->
+                    <div class="mobile-summary">
+                        <h3><i class="fas fa-clipboard-list"></i> Summary</h3>
+                        <div class="summary-row">
+                            <span>Total Products</span>
+                            <span id="stockOutTotalProducts">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Quantity</span>
+                            <span id="stockOutTotalQuantity">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Operation Type</span>
+                            <span>Stock Out</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Status</span>
+                            <span style="color: #e74c3c; font-weight: 600;">Ready to Submit</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mobile-buttons">
+                    <button class="mobile-btn-outline" onclick="backToStockOutProducts()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="mobile-btn-primary" onclick="submitStockOut()">
+                        Submit <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Success -->
+            <div class="mobile-step" id="stockOutStep3">
+                <div class="mobile-success">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Stock Out Successful!</h2>
+                    <p>Your stock out operation has been completed successfully and saved to the system.</p>
+                    <div class="success-toast">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Auto-closing in 5 seconds...</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- REQUEST MODAL - COMPLETE 3-STEP WIZARD -->
+    <!-- ============================================ -->
+    <div class="mobile-modal" id="requestModal">
+        <div class="mobile-container mobile-container-wide">
+            
+            <!-- Step 1: Product Selection -->
+            <div class="mobile-step active" id="requestStep1">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="closeRequestModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <h2 class="mobile-title">Stock Request</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Search Section -->
+                    <div class="mobile-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search products..." 
+                               id="requestSearch" 
+                               onkeyup="filterRequestProducts()">
+                    </div>
+                    
+                    <!-- Category Filter -->
+                    <div class="mobile-category">
+                        <i class="fas fa-layer-group"></i>
+                        <select id="requestCategory" onchange="filterRequestProducts()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="furniture">Furniture</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="books">Books</option>
+                            <option value="tools">Tools</option>
+                        </select>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    
+                    <!-- Products List -->
+                    <div class="mobile-products" id="requestProductsList">
+                        <!-- Products will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- Bottom Section -->
+                <div class="mobile-bottom">
+                    <div class="mobile-selected">
+                        <span>Selected Items</span>
+                        <span id="requestSelectedCount">0 items</span>
+                    </div>
+                    <button class="mobile-btn-primary" 
+                            id="requestContinueBtn" 
+                            onclick="goToRequestDetails()" 
+                            disabled>
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Details & Information -->
+            <div class="mobile-step" id="requestStep2">
+                <div class="mobile-header">
+                    <button class="mobile-back" onclick="backToRequestProducts()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="mobile-title">Request Details</h2>
+                </div>
+                
+                <div class="mobile-content">
+                    <!-- Selected Products Summary -->
+                    <div class="mobile-section">
+                        <h3><i class="fas fa-box"></i> Selected Products</h3>
+                        <div id="requestSelectedProducts">
+                            <!-- Selected products will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <!-- Form Section -->
+                    <div class="mobile-form">
+                        <!-- Title -->
+                        <div class="mobile-form-group">
+                            <label for="requestTitle">Request Title</label>
+                            <input type="text" id="requestTitle" 
+                                   placeholder="Enter request title..." required>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mobile-form-group">
+                            <label for="requestDescription">Description</label>
+                            <textarea id="requestDescription" 
+                                      placeholder="Enter detailed description..." required></textarea>
+                        </div>
+                        
+                        <!-- Priority -->
+                        <div class="mobile-form-group">
+                            <label for="requestPriority">Priority</label>
+                            <div class="mobile-select-wrapper">
+                                <select id="requestPriority" required>
+                                    <option value="">Select priority...</option>
+                                    <option value="low">Low Priority</option>
+                                    <option value="medium" selected>Medium Priority</option>
+                                    <option value="high">High Priority</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Reason -->
+                        <div class="mobile-form-group">
+                            <label for="requestReason">Reason for Request</label>
+                            <div class="mobile-select-wrapper">
+                                <select id="requestReason" required>
+                                    <option value="">Select reason...</option>
+                                    <option value="new_project">New Project</option>
+                                    <option value="replacement">Replacement</option>
+                                    <option value="maintenance">Maintenance</option>
+                                    <option value="expansion">Business Expansion</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Expected Date -->
+                        <div class="mobile-form-group">
+                            <label for="requestDate">Expected Date</label>
+                            <input type="date" id="requestDate" class="form-input" required>
+                        </div>
+                        
+                        <!-- Image Upload -->
+                        <div class="mobile-form-group">
+                            <label>Upload Images (Max 5)</label>
+                            <div class="mobile-image-upload">
+                                <input type="file" id="requestImages" 
+                                       accept="image/*" multiple 
+                                       onchange="handleImageUpload('request', this)">
+                                <div class="upload-area" 
+                                     onclick="document.getElementById('requestImages').click()">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Tap to add photos</span>
+                                    <small>JPG, PNG (up to 5 images)</small>
+                                </div>
+                            </div>
+                            <div class="mobile-image-previews" id="requestImagePreviews"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Request Summary -->
+                    <div class="mobile-summary">
+                        <h3><i class="fas fa-clipboard-list"></i> Summary</h3>
+                        <div class="summary-row">
+                            <span>Total Products</span>
+                            <span id="requestTotalProducts">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total Quantity</span>
+                            <span id="requestTotalQuantity">0</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Request Type</span>
+                            <span>Stock Request</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Status</span>
+                            <span style="color: #3b82f6; font-weight: 600;">Ready to Submit</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="mobile-buttons">
+                    <button class="mobile-btn-outline" onclick="backToRequestProducts()">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="mobile-btn-primary" onclick="submitRequest()">
+                        Submit <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Success -->
+            <div class="mobile-step" id="requestStep3">
+                <div class="mobile-success">
+                    <div class="success-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h2>Request Submitted!</h2>
+                    <p>Your stock request has been submitted successfully and is now pending approval.</p>
+                    <div class="success-toast">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Auto-closing in 5 seconds...</span>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="./js/inventory.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
+
+
+</body>
+</html>

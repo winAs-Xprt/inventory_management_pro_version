@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrap Management - Inventory System</title>
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    
+    <!-- Scrap Management CSS -->
+    <link rel="stylesheet" href="./css/scrapmanagement.css">
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="dashboard.html" class="logo">
+                <i class="fas fa-boxes"></i>
+                <span class="logo-text">Inventory System</span>
+            </a>
+        </div>
+
+        <!-- Global Search -->
+        <div class="global-search">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="globalSearchInput" class="search-input" placeholder="Search scrap records...">
+                <button class="search-clear" id="clearSearch" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="search-results" id="searchResults" style="display: none;">
+                <!-- Search results will appear here -->
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-store"></i>
+                        <span>Vendor</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-box"></i>
+                        <span>Products</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Purchase</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-warehouse"></i>
+                        <span>Inventory</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cash-register"></i>
+                        <span>Shopkeeper</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="scrapmanagement.html" class="nav-link active">
+                        <i class="fas fa-recycle"></i>
+                        <span>Scrap Management</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="maintenance.html" class="nav-link">
+                        <i class="fas fa-tools"></i>
+                        <span>Maintenance</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+        </button>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="welcome-section">
+                    <h1>Scrap Management</h1>
+                    <p>Track and manage scrap items efficiently</p>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn add-btn" onclick="openScrapInModal()">
+                        <i class="fas fa-arrow-down"></i>
+                        Scrap In
+                    </button>
+                    <button class="action-btn add-btn" onclick="openScrapOutModal()">
+                        <i class="fas fa-arrow-up"></i>
+                        Scrap Out
+                    </button>
+                    <button class="refresh-btn" onclick="refreshScrapData()">
+                        <i class="fas fa-refresh"></i>
+                        Refresh
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <!-- Total Scrap In Warehouse -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-warehouse"></i>
+                            Total Scrap in Warehouse
+                        </span>
+                    </div>
+                    <div class="stat-value" id="totalScrapValue">0</div>
+                    <div class="stat-change positive" id="totalScrapChange">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Items awaiting disposal</span>
+                    </div>
+                </div>
+
+                <!-- Scrap In (This Month) -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-arrow-down"></i>
+                            Scrap In (This Month)
+                        </span>
+                    </div>
+                    <div class="stat-value" id="scrapInValue">0</div>
+                    <div class="stat-change" id="scrapInChange">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+0 from last month</span>
+                    </div>
+                </div>
+
+                <!-- Scrap Out (This Month) -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-arrow-up"></i>
+                            Scrap Out (This Month)
+                        </span>
+                    </div>
+                    <div class="stat-value" id="scrapOutValue">0</div>
+                    <div class="stat-change" id="scrapOutChange">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+0 from last month</span>
+                    </div>
+                </div>
+
+                <!-- Pending Scrap Returns -->
+                <div class="stat-card">
+                    <div class="stat-header-line"></div>
+                    <div class="stat-header">
+                        <span class="stat-title">
+                            <i class="fas fa-clock"></i>
+                            Pending Scrap Returns
+                        </span>
+                    </div>
+                    <div class="stat-value" id="pendingScrapValue">0</div>
+                    <div class="stat-change warning" id="pendingScrapChange">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Requires action</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-section">
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" onclick="filterScrapRecords('all')">
+                        <i class="fas fa-th"></i>
+                        All Records
+                    </button>
+                    <button class="filter-tab" data-filter="scrap-in" onclick="filterScrapRecords('scrap-in')">
+                        <i class="fas fa-arrow-down"></i>
+                        Scrap In
+                    </button>
+                    <button class="filter-tab" data-filter="scrap-out" onclick="filterScrapRecords('scrap-out')">
+                        <i class="fas fa-arrow-up"></i>
+                        Scrap Out
+                    </button>
+                    <button class="filter-tab" data-filter="in-warehouse" onclick="filterScrapRecords('in-warehouse')">
+                        <i class="fas fa-warehouse"></i>
+                        In Warehouse
+                    </button>
+                    <button class="filter-tab" data-filter="disposed" onclick="filterScrapRecords('disposed')">
+                        <i class="fas fa-check-circle"></i>
+                        Disposed
+                    </button>
+                </div>
+                <div class="date-filter">
+                    <label>
+                        <i class="fas fa-calendar"></i>
+                        From:
+                    </label>
+                    <input type="date" id="fromDate" class="date-input">
+                    <label style="margin-left: 12px;">To:</label>
+                    <input type="date" id="toDate" class="date-input">
+                </div>
+            </div>
+
+            <!-- Scrap Records Table -->
+            <div class="scrap-table-section">
+                <div class="table-header">
+                    <div class="table-title">
+                        <i class="fas fa-recycle"></i>
+                        Scrap Records
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>SCRAP ID</th>
+                                <th>TYPE</th>
+                                <th>PRODUCT</th>
+                                <th>FROM/TO</th>
+                                <th>QUANTITY</th>
+                                <th>CONDITION</th>
+                                <th>STATUS</th>
+                                <th>DATE</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scrapTableBody">
+                            <!-- Data will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <div class="pagination-info" id="paginationInfo">Showing 0-0 of 0 records</div>
+                    <div class="pagination" id="pagination">
+                        <button class="pagination-btn" id="prevBtn" onclick="previousPage()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="pagination-numbers" id="paginationNumbers"></div>
+                        <button class="pagination-btn" id="nextBtn" onclick="nextPage()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scrap In Modal -->
+    <div class="modal-overlay" id="scrapInModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-arrow-down"></i>
+                    Scrap In Entry
+                </div>
+                <button class="modal-close" onclick="closeScrapInModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="scrapInForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Product <span class="required">*</span></label>
+                            <select id="scrapInProduct" class="form-control" required>
+                                <option value="">Select Product</option>
+                                <option value="PRD-001">Steel Bolt M8</option>
+                                <option value="PRD-002">Electric Motor 2HP</option>
+                                <option value="PRD-003">Hydraulic Pump</option>
+                                <option value="PRD-004">V-Belt Type A</option>
+                                <option value="PRD-005">Bearing 6205</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity <span class="required">*</span></label>
+                            <input type="number" id="scrapInQuantity" class="form-control" placeholder="Enter quantity" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>From Requester <span class="required">*</span></label>
+                            <select id="scrapInRequester" class="form-control" required>
+                                <option value="">Select Requester</option>
+                                <option value="REQ-001">John Admin - Operations</option>
+                                <option value="REQ-002">Sarah CBM - Production</option>
+                                <option value="REQ-003">Mike Admin - Maintenance</option>
+                                <option value="REQ-004">Emily CBM - Quality</option>
+                                <option value="REQ-005">Robert Admin - Operations</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Plant/Location <span class="required">*</span></label>
+                            <select id="scrapInPlant" class="form-control" required>
+                                <option value="">Select Plant</option>
+                                <option value="PLT-001">Chennai Plant</option>
+                                <option value="PLT-002">Bangalore Plant</option>
+                                <option value="PLT-003">Mumbai Plant</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Condition/Reason <span class="required">*</span></label>
+                            <select id="scrapInCondition" class="form-control" required>
+                                <option value="">Select Condition</option>
+                                <option value="Broken">Broken</option>
+                                <option value="Expired">Expired</option>
+                                <option value="Damaged">Damaged</option>
+                                <option value="Worn Out">Worn Out</option>
+                                <option value="Defective">Defective</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Working Percentage</label>
+                            <input type="number" id="scrapInWorkingPercentage" class="form-control" placeholder="0-100%" min="0" max="100">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Runtime Hours (if applicable)</label>
+                        <input type="number" id="scrapInRuntimeHours" class="form-control" placeholder="Enter runtime hours" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <textarea id="scrapInRemarks" class="form-control" rows="3" placeholder="Enter additional remarks..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Proof Image</label>
+                        <input type="file" id="scrapInImage" class="form-control" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeScrapInModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="submitScrapIn()">
+                    <i class="fas fa-save"></i>
+                    Save Scrap In Entry
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scrap Out Modal -->
+    <div class="modal-overlay" id="scrapOutModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-arrow-up"></i>
+                    Scrap Out Entry
+                </div>
+                <button class="modal-close" onclick="closeScrapOutModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="scrapOutForm">
+                    <div class="form-group">
+                        <label>Scrap Disposal Vendor <span class="required">*</span></label>
+                        <select id="scrapOutVendor" class="form-control" required>
+                            <option value="">Select Vendor</option>
+                            <option value="VND-001">EcoRecycle Pvt Ltd</option>
+                            <option value="VND-002">Green Disposal Partners</option>
+                            <option value="VND-003">Waste Management Corp</option>
+                            <option value="VND-004">Scrap Solutions India</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Scrap Items <span class="required">*</span></label>
+                        <div id="scrapItemsContainer" class="scrap-items-container">
+                            <!-- Scrap items will be dynamically added here -->
+                        </div>
+                        <button type="button" class="add-item-btn" onclick="addScrapOutItem()">
+                            <i class="fas fa-plus"></i>
+                            Add Item
+                        </button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Vehicle Number</label>
+                            <input type="text" id="scrapOutVehicle" class="form-control" placeholder="Enter vehicle number">
+                        </div>
+                        <div class="form-group">
+                            <label>Driver Name</label>
+                            <input type="text" id="scrapOutDriver" class="form-control" placeholder="Enter driver name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <textarea id="scrapOutRemarks" class="form-control" rows="3" placeholder="Enter remarks..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Upload Proof Document/Image <span class="required">*</span></label>
+                        <input type="file" id="scrapOutProof" class="form-control" accept="image/*,application/pdf" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeScrapOutModal()">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="submitScrapOut()">
+                    <i class="fas fa-check"></i>
+                    Process Scrap Out
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Scrap Details Modal -->
+    <div class="modal-overlay" id="viewScrapModal">
+        <div class="modal-container modal-large">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fas fa-info-circle"></i>
+                    Scrap Details
+                </div>
+                <button class="modal-close" onclick="closeViewScrapModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="viewScrapModalBody">
+                <!-- Scrap details will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeViewScrapModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Action completed successfully!</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="./js/scrapmanagement.js"></script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Management - Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="./css/dashboard.css" />
+  </head>
+  <body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="logo">
+          <i class="fas fa-boxes"></i>
+          <span class="logo-text">Inventory System</span>
+        </a>
+      </div>
+
+      <!-- Global Search -->
+      <div class="global-search">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="globalSearchInput"
+            class="search-input"
+            placeholder="Search anything..."
+          />
+          <button class="search-clear" id="clearSearch" style="display: none">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-results" id="searchResults" style="display: none">
+          <!-- Search results will appear here -->
+        </div>
+      </div>
+
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="dashboard.html" class="nav-link active">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./vendor.html" class="nav-link">
+              <i class="fas fa-store"></i>
+              <span>Vendor</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./product.html" class="nav-link">
+              <i class="fas fa-box"></i>
+              <span>Products</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./purchase.html" class="nav-link">
+              <i class="fas fa-shopping-cart"></i>
+              <span>Purchase</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./inventory.html" class="nav-link">
+              <i class="fas fa-warehouse"></i>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cash-register"></i>
+              <span>Shopkeeper</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-recycle"></i>
+              <span>Scrap Management</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-tools"></i>
+              <span>Maintenance</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./reports.html" class="nav-link">
+              <i class="fas fa-file-alt"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+      <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+          <div class="welcome-section">
+            <h1>Dashboard</h1>
+            <p>Monitor and manage your inventory efficiently</p>
+          </div>
+          <div class="header-actions">
+            <div class="period-dropdown">
+              <select
+                class="period-select"
+                id="periodSelect"
+                onchange="changePeriod()"
+              >
+                <option value="day">Daily</option>
+                <option value="week">Weekly</option>
+                <option value="month" selected>Monthly</option>
+                <option value="year">Yearly</option>
+              </select>
+            </div>
+            <button class="refresh-btn" onclick="refreshData()">
+              <i class="fas fa-refresh"></i>
+              Refresh
+            </button>
+          </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <!-- Stock In/Out Card -->
+          <div class="stat-card">
+            <div class="stat-header-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-exchange-alt"></i>
+                Stock Flow
+              </span>
+            </div>
+            <div class="stock-flow-container">
+              <div class="stock-flow-item">
+                <div class="stock-flow-value stock-in" id="stockInValue">0</div>
+                <div class="stock-flow-label">In</div>
+              </div>
+              <div class="stock-divider"></div>
+              <div class="stock-flow-item">
+                <div class="stock-flow-value stock-out" id="stockOutValue">
+                  0
+                </div>
+                <div class="stock-flow-label">Out</div>
+              </div>
+            </div>
+            <div class="stat-change" id="stockFlowChange">
+              <i class="fas fa-arrow-up"></i>
+              <span>0% net inflow</span>
+            </div>
+          </div>
+
+          <!-- Purchases Card -->
+          <div class="stat-card">
+            <div class="stat-header-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="purchaseTitle">Purchases</span>
+              </span>
+            </div>
+            <div class="stat-value" id="purchaseValue">₹0</div>
+            <div class="stat-change" id="purchaseChange">
+              <i class="fas fa-arrow-up"></i>
+              <span>0% growth</span>
+            </div>
+          </div>
+
+          <!-- Pending Requests Card -->
+          <div class="stat-card">
+            <div class="stat-header-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-clock"></i>
+                Pending Requests
+              </span>
+            </div>
+            <div class="stat-value" id="pendingValue">0</div>
+            <div class="stat-change" id="pendingChange">
+              <i class="fas fa-exclamation-circle"></i>
+              <span>+0 New Today</span>
+            </div>
+          </div>
+
+          <!-- Low Stock Alerts Card -->
+          <div class="stat-card">
+            <div class="stat-header-line"></div>
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Low Stock
+              </span>
+            </div>
+            <div class="stat-value" id="lowStockValue">0</div>
+            <div class="stat-change" id="lowStockChange">
+              <i class="fas fa-exclamation-triangle"></i>
+              <span>0 Critical</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="chart-section">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">
+                  <i class="fas fa-chart-pie"></i>
+                  Stock Distribution
+                </div>
+                <div class="chart-value" id="stockDistTotal">0 Items</div>
+                <div class="chart-subtitle" id="stockDistCategories">
+                  0 categories
+                </div>
+              </div>
+            </div>
+            <div class="pie-chart-container">
+              <canvas id="stockDistributionChart"></canvas>
+            </div>
+            <div class="chart-legend" id="stockDistributionLegend"></div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">
+                  <i class="fas fa-chart-line"></i>
+                  Purchase Trends
+                </div>
+                <div class="chart-value" id="purchaseTrendValue">₹0</div>
+                <div class="chart-subtitle" id="purchaseTrendChange">
+                  <span style="color: rgb(17, 206, 17)">
+                    <i class="fas fa-arrow-up"></i> 0% growth
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="mini-chart">
+              <canvas id="purchaseTrendChart"></canvas>
+            </div>
+            <div class="chart-info">
+              <div class="chart-info-item">
+                <span class="chart-info-label">Current:</span>
+                <span class="chart-info-value" id="currentPeriodValue">₹0</span>
+              </div>
+              <div class="chart-info-item">
+                <span class="chart-info-label">Previous:</span>
+                <span class="chart-info-value" id="previousPeriodValue"
+                  >₹0</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">
+                  <i class="fas fa-star"></i>
+                  Top Vendors
+                </div>
+                <div class="chart-value" id="topVendorRating">0%</div>
+                <div class="chart-subtitle">Best Rating</div>
+              </div>
+            </div>
+            <div class="mini-chart">
+              <canvas id="vendorPerformanceChart"></canvas>
+            </div>
+            <div class="chart-info">
+              <div class="chart-info-item">
+                <span class="chart-info-label">Best:</span>
+                <span class="chart-info-value" id="bestVendorName">-</span>
+              </div>
+              <div class="chart-info-item">
+                <span class="chart-info-label">Active:</span>
+                <span class="chart-info-value" id="activeVendorsCount">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Requests Summary Table -->
+        <div class="requests-table-section">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-clipboard-list"></i>
+              Product Requests Summary
+            </div>
+            <div class="table-filters">
+              <div class="date-filter">
+                <label>
+                  <i class="fas fa-calendar"></i>
+                  From:
+                </label>
+                <input type="date" id="fromDate" class="date-input" />
+              </div>
+              <div class="date-filter">
+                <label>To:</label>
+                <input type="date" id="toDate" class="date-input" />
+              </div>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>REQUEST ID</th>
+                  <th>EMPLOYEE</th>
+                  <th>ITEMS REQUESTED</th>
+                  <th>QUANTITY</th>
+                  <th>STATUS</th>
+                  <th>DATE</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody">
+                <!-- Data will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <div class="pagination-info" id="paginationInfo">
+              Showing 0-0 of 0 requests
+            </div>
+            <div class="pagination" id="pagination">
+              <button
+                class="pagination-btn"
+                id="prevBtn"
+                onclick="previousPage()"
+              >
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="pagination-numbers" id="paginationNumbers"></div>
+              <button class="pagination-btn" id="nextBtn" onclick="nextPage()">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Purchase Orders Section -->
+        <div class="purchases-section">
+          <div class="section-header">
+            <div class="section-title">
+              <i class="fas fa-shopping-bag"></i>
+              Recent Purchase Orders
+            </div>
+            <div class="filter-tabs">
+              <button
+                class="filter-tab"
+                data-filter="day"
+                onclick="filterPurchases('day')"
+              >
+                <i class="fas fa-calendar-day"></i>
+                Today
+              </button>
+              <button
+                class="filter-tab"
+                data-filter="week"
+                onclick="filterPurchases('week')"
+              >
+                <i class="fas fa-calendar-week"></i>
+                Week
+              </button>
+              <button
+                class="filter-tab active"
+                data-filter="month"
+                onclick="filterPurchases('month')"
+              >
+                <i class="fas fa-calendar-alt"></i>
+                Month
+              </button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>PO NUMBER</th>
+                  <th>VENDOR</th>
+                  <th>ITEMS</th>
+                  <th>AMOUNT</th>
+                  <th>STATUS</th>
+                  <th>DATE</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="purchasesTableBody">
+                <!-- Data will be populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Activity Section -->
+        <div class="activity-section">
+          <div class="activity-card">
+            <div class="activity-header">
+              <div class="chart-title">
+                <i class="fas fa-bell"></i>
+                Recent Activities
+              </div>
+            </div>
+            <div
+              class="activity-content-wrapper"
+              id="recentActivitiesContainer"
+            >
+              <!-- Activities will be inserted here -->
+            </div>
+          </div>
+
+          <div class="activity-card">
+            <div class="activity-header">
+              <div class="chart-title">
+                <i class="fas fa-chart-bar"></i>
+                Notifications
+              </div>
+            </div>
+            <div class="activity-content-wrapper" id="notificationsContainer">
+              <!-- Notifications will be inserted here -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Request Details Modal -->
+    <div class="modal-overlay" id="requestModal">
+      <div class="modal-container modal-large">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fas fa-clipboard-list"></i>
+            Request Details
+          </div>
+          <button class="modal-close" onclick="closeRequestModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="requestModalBody">
+          <!-- Request details will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Reject Reason Modal -->
+    <div class="modal-overlay" id="rejectModal">
+      <div class="modal-container modal-small">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fas fa-exclamation-circle"></i>
+            Reject Request
+          </div>
+          <button class="modal-close" onclick="closeRejectModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-section">
+            <label
+              for="rejectReason"
+              style="
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: var(--text-primary);
+              "
+            >
+              Rejection Reason <span style="color: var(--error)">*</span>
+            </label>
+            <textarea
+              id="rejectReason"
+              rows="4"
+              placeholder="Please provide a reason for rejection..."
+              style="
+                width: 100%;
+                padding: 12px;
+                border: 2px solid var(--border-color);
+                border-radius: var(--border-radius);
+                font-family: inherit;
+                font-size: 13px;
+                resize: vertical;
+              "
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            class="modal-btn modal-btn-secondary"
+            onclick="closeRejectModal()"
+          >
+            Cancel
+          </button>
+          <button class="modal-btn modal-btn-danger" onclick="confirmReject()">
+            <i class="fas fa-times-circle"></i>
+            Reject Request
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Purchase Order Details Modal -->
+    <div class="modal-overlay" id="purchaseModal">
+      <div class="modal-container">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fas fa-shopping-cart"></i>
+            Purchase Order Details
+          </div>
+          <button class="modal-close" onclick="closePurchaseModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="purchaseModalBody">
+          <!-- Purchase order details will be inserted here -->
+        </div>
+        <div class="modal-footer">
+          <button
+            class="modal-btn modal-btn-secondary"
+            onclick="closePurchaseModal()"
+          >
+            Close
+          </button>
+          <button
+            class="modal-btn modal-btn-primary"
+            onclick="printPurchaseOrder()"
+          >
+            <i class="fas fa-print"></i>
+            Print
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notification" id="toast">
+      <i class="fas fa-check-circle"></i>
+      <span id="toastMessage">Welcome to Dashboard!</span>
+    </div>
+
+    <!-- Dashboard JavaScript -->
+    <script src="./js/dashboard.js"></script>
+  </body>
+</html>

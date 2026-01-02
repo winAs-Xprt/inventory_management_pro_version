@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vendor Management - Inventory System</title>
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="./css/vendor.css" />
+  </head>
+  <body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar - Same as Dashboard -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="logo">
+          <i class="fas fa-boxes"></i>
+          <span class="logo-text">Inventory System</span>
+        </a>
+      </div>
+
+      <!-- Global Search -->
+      <div class="global-search">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            placeholder="Search anything..."
+            class="search-input"
+            id="globalSearchInput"
+          />
+          <button class="search-clear" id="clearSearch" style="display: none">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="dashboard.html" class="nav-link">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./vendor.html" class="nav-link active">
+              <i class="fas fa-store"></i>
+              <span>Vendor</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./product.html" class="nav-link">
+              <i class="fas fa-box"></i>
+              <span>Products</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./purchase.html" class="nav-link">
+              <i class="fas fa-shopping-cart"></i>
+              <span>Purchase</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./inventory.html" class="nav-link">
+              <i class="fas fa-warehouse"></i>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cash-register"></i>
+              <span>Shopkeeper</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-recycle"></i>
+              <span>Scrap Management</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-tools"></i>
+              <span>Maintenance</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./reports.html" class="nav-link">
+              <i class="fas fa-file-alt"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <!-- Logout Button -->
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <!-- Main Content Container -->
+    <div class="dashboard-container">
+      <main class="main-content">
+        <!-- Page Header -->
+        <header class="page-header">
+          <div class="header-content">
+            <div class="header-title-section">
+              <h1 class="page-title">
+                <i class="fas fa-store"></i>
+                Vendor Management
+              </h1>
+              <p class="page-subtitle">
+                Manage vendors, auto PO settings, and track deliveries with GRN
+                audit
+              </p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" onclick="openAddVendorModal()">
+                <i class="fas fa-plus"></i>
+                Add Vendor
+              </button>
+              <button class="btn btn-secondary" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Statistics Cards Grid -->
+        <section class="stats-section">
+          <div class="stats-grid">
+            <!-- Total Vendors Card -->
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #667eea, #764ba2)"
+                >
+                  <i class="fas fa-store"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Total Vendors</div>
+                  <div class="stat-value" id="totalVendors">8</div>
+                  <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+2 This Month</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auto PO Enabled Card -->
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="
+                    background: linear-gradient(
+                      135deg,
+                      var(--brand-primary),
+                      var(--brand-secondary)
+                    );
+                  "
+                >
+                  <i class="fas fa-robot"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Auto PO Enabled</div>
+                  <div class="stat-value" id="autoPoVendors">5</div>
+                  <div class="stat-change info">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Automated Orders</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Top Rated Card -->
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #4facfe, #00f2fe)"
+                >
+                  <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Top Rated Vendor</div>
+                  <div class="stat-value">4.8/5</div>
+                  <div class="stat-change positive">
+                    <i class="fas fa-trophy"></i>
+                    <span>ABC Suppliers</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Failed Deliveries Card -->
+            <div class="stat-card">
+              <div class="stat-card-inner">
+                <div
+                  class="stat-icon-wrapper"
+                  style="background: linear-gradient(135deg, #fa709a, #fee140)"
+                >
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-content">
+                  <div class="stat-label">Failed Deliveries</div>
+                  <div class="stat-value" id="failedDeliveries">3</div>
+                  <div class="stat-change negative">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Needs Audit</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filters Card -->
+        <section class="filters-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-filter"></i>
+                Filter Vendors
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="filter-grid">
+                <div class="filter-group">
+                  <label class="filter-label">Search Vendor</label>
+                  <input
+                    type="text"
+                    class="filter-input"
+                    id="searchVendor"
+                    placeholder="Search by name, contact, email..."
+                  />
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Status</label>
+                  <select class="filter-select" id="filterStatus">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label class="filter-label">Auto PO</label>
+                  <select class="filter-select" id="filterAutoPO">
+                    <option value="">All Vendors</option>
+                    <option value="enabled">Enabled</option>
+                    <option value="disabled">Disabled</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <button
+                    class="btn btn-primary btn-block"
+                    onclick="applyFilters()"
+                  >
+                    <i class="fas fa-filter"></i>
+                    Apply Filters
+                  </button>
+                </div>
+                <div class="filter-group">
+                  <button
+                    class="btn btn-secondary btn-block"
+                    onclick="clearFilters()"
+                  >
+                    <i class="fas fa-times"></i>
+                    Clear All
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Vendor Directory Table -->
+        <section class="table-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-building"></i>
+                Vendor Directory
+              </div>
+              <div class="card-actions">
+                <button
+                  class="btn btn-success btn-sm"
+                  onclick="exportToExcel()"
+                >
+                  <i class="fas fa-file-excel"></i>
+                  Export Excel
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper">
+                <table class="data-table" id="vendorTable">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Vendor Details</th>
+                      <th>Contact Info</th>
+                      <th>Location & GST</th>
+                      <th>Auto PO</th>
+                      <th>Rating</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="vendorTableBody">
+                    <!-- Data will be populated by JavaScript -->
+                    <tr>
+                      <td colspan="8" class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Loading vendor data...</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Failed Delivery Audit Section -->
+        <section class="audit-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fas fa-exclamation-circle"></i>
+                Failed Delivery Audit Trail
+              </div>
+              <div class="card-actions">
+                <span class="badge badge-error">Requires Action</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-wrapper">
+                <table
+                  class="data-table audit-table"
+                  id="failedDeliveriesTable"
+                >
+                  <thead>
+                    <tr>
+                      <th>PO Number</th>
+                      <th>Vendor</th>
+                      <th>Product</th>
+                      <th>Expected Qty</th>
+                      <th>Received Qty</th>
+                      <th>Status</th>
+                      <th>Reason</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="failedDeliveriesBody">
+                    <!-- Data will be populated by JavaScript -->
+                    <tr>
+                      <td colspan="8" class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Loading audit data...</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Add/Edit Vendor Modal -->
+    <div class="modal" id="vendorModal">
+      <div class="modal-overlay" onclick="closeVendorModal()"></div>
+      <div class="modal-container">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title" id="modalTitle">Add New Vendor</h2>
+            <button class="modal-close" onclick="closeVendorModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form id="vendorForm" onsubmit="return false;">
+              <!-- Basic Information Section -->
+              <div class="form-section">
+                <h3 class="form-section-title">
+                  <i class="fas fa-building"></i>
+                  Basic Information
+                </h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Vendor Name <span class="required">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="vendorName"
+                      placeholder="Enter vendor name"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Contact Number <span class="required">*</span></label
+                    >
+                    <input
+                      type="tel"
+                      class="form-input"
+                      id="vendorContact"
+                      placeholder="+91 98765 43210"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input
+                      type="email"
+                      class="form-input"
+                      id="vendorEmail"
+                      placeholder="vendor@company.com"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label"
+                      >Location <span class="required">*</span></label
+                    >
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="vendorLocation"
+                      placeholder="City, State"
+                      required
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">GST Number</label>
+                    <input
+                      type="text"
+                      class="form-input"
+                      id="vendorGST"
+                      placeholder="33AAAPL1234C1Z9"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Rating</label>
+                    <select class="form-select" id="vendorRating">
+                      <option value="5">★★★★★ (5.0 - Excellent)</option>
+                      <option value="4.5">★★★★☆ (4.5 - Very Good)</option>
+                      <option value="4">★★★★☆ (4.0 - Good)</option>
+                      <option value="3.5">★★★☆☆ (3.5 - Average)</option>
+                      <option value="3">★★★☆☆ (3.0 - Below Average)</option>
+                      <option value="2">★★☆☆☆ (2.0 - Poor)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Auto PO Configuration Section -->
+              <div class="form-section">
+                <h3 class="form-section-title">
+                  <i class="fas fa-robot"></i>
+                  Auto PO Configuration
+                </h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label">Enable Auto PO</label>
+                    <select class="form-select" id="autoPoEnabled">
+                      <option value="false">Disabled</option>
+                      <option value="true">Enabled</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">PO Generation Frequency</label>
+                    <select class="form-select" id="poFrequency">
+                      <option value="daily">Daily Check</option>
+                      <option value="weekly">Weekly Check</option>
+                      <option value="monthly">Monthly Check</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Min Stock Trigger Quantity</label>
+                    <input
+                      type="number"
+                      class="form-input"
+                      id="minStockTrigger"
+                      placeholder="e.g., 10"
+                      min="0"
+                    />
+                  </div>
+                </div>
+                <div class="form-info">
+                  <i class="fas fa-info-circle"></i>
+                  <span
+                    >Auto PO will be generated when stock falls below minimum
+                    quantity based on selected frequency.</span
+                  >
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeVendorModal()">
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+            <button class="btn btn-primary" onclick="saveVendor()">
+              <i class="fas fa-save"></i>
+              Save Vendor
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- View Vendor Details Modal -->
+    <div class="modal" id="viewVendorModal">
+      <div class="modal-overlay" onclick="closeViewVendorModal()"></div>
+      <div class="modal-container modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title">Vendor Details</h2>
+            <button class="modal-close" onclick="closeViewVendorModal()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body" id="vendorDetailsBody">
+            <!-- Content will be populated by JavaScript -->
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeViewVendorModal()">
+              <i class="fas fa-times"></i>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+      <i class="fas fa-check-circle"></i>
+      <span id="toastMessage">Operation completed successfully!</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="./js/vendor.js"></script>
+  </body>
+</html>

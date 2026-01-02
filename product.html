@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Management - Inventory System</title>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="./css/product.css" />
+  </head>
+
+  <body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <a href="dashboard.html" class="logo">
+          <i class="fas fa-boxes"></i>
+          <span class="logo-text">Inventory System</span>
+        </a>
+      </div>
+
+      <!-- Global Search -->
+      <div class="global-search">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input
+            type="text"
+            id="globalSearchInput"
+            class="search-input"
+            placeholder="Search anything..."
+          />
+          <button class="search-clear" id="clearSearch" style="display: none">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-results" id="searchResults" style="display: none">
+          <!-- Search results will appear here -->
+        </div>
+      </div>
+      <nav>
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="dashboard.html" class="nav-link">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./vendor.html" class="nav-link">
+              <i class="fas fa-store"></i>
+              <span>Vendor</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./product.html" class="nav-link active">
+              <i class="fas fa-box"></i>
+              <span>Products</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./purchase.html" class="nav-link">
+              <i class="fas fa-shopping-cart"></i>
+              <span>Purchase</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./inventory.html" class="nav-link">
+              <i class="fas fa-warehouse"></i>
+              <span>Inventory</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cash-register"></i>
+              <span>Shopkeeper</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-recycle"></i>
+              <span>Scrap Management</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-tools"></i>
+              <span>Maintenance</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="./reports.html" class="nav-link">
+              <i class="fas fa-file-alt"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#" class="nav-link">
+              <i class="fas fa-cog"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="logout-btn" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Page Header -->
+        <header class="header">
+          <div class="welcome-section">
+            <h1>Product Management</h1>
+            <p>
+              Manage inventory products with comprehensive details and real-time
+              monitoring.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-outline" onclick="openAddCategoryModal()">
+              <i class="fas fa-layer-group"></i>
+              Add Category
+            </button>
+            <button class="btn btn-success" onclick="openAddProductModal()">
+              <i class="fas fa-plus"></i>
+              Add Product
+            </button>
+            <button class="btn btn-secondary" onclick="exportProducts('excel')">
+              <i class="fas fa-file-excel"></i>
+              Export Excel
+            </button>
+            <button class="btn btn-warning" onclick="openUploadExcelModal()">
+              <i class="fas fa-file-upload"></i>
+              Bulk Import
+            </button>
+            <button class="btn btn-primary" onclick="refreshProducts()">
+              <i class="fas fa-refresh"></i>
+              Refresh
+            </button>
+          </div>
+        </header>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-cube"></i>
+                Total Products
+              </span>
+            </div>
+            <div class="stat-value" id="totalProducts">N/A</div>
+            <div class="stat-change positive">
+              <i class="fas fa-arrow-up"></i>
+              N/A
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-layer-group"></i>
+                Total Categories
+              </span>
+            </div>
+            <div class="stat-value" id="activeCategories">N/A</div>
+            <div class="stat-change positive">
+              <i class="fas fa-plus"></i>
+              N/A
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Low Stock Items
+              </span>
+            </div>
+            <div class="stat-value" id="lowStockItems">N/A</div>
+            <div class="stat-change warning">
+              <i class="fas fa-exclamation-triangle"></i>
+              N/A
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-title">
+                <i class="fas fa-chart-line"></i>
+                Total Value
+              </span>
+            </div>
+            <div class="stat-value" id="totalValue">N/A</div>
+            <div class="stat-change positive">
+              <i class="fas fa-arrow-up"></i>
+              N/A
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+          <div class="filter-grid">
+            <div class="filter-group">
+              <label class="filter-label">Search Products</label>
+              <input
+                type="text"
+                class="filter-input"
+                id="searchProduct"
+                placeholder="Search by name, code..."
+              />
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Category</label>
+              <select class="filter-select" id="filterCategory">
+                <option value="">All Categories</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Vendor</label>
+              <select class="filter-select" id="filterVendor">
+                <option value="">Select Vendor</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Stock Status</label>
+              <select class="filter-select" id="filterStock">
+                <option value="">All Stock Levels</option>
+                <option value="normal">Normal Stock</option>
+                <option value="low">Low Stock</option>
+                <option value="critical">Critical Stock</option>
+                <option value="out">Out of Stock</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">From Date</label>
+              <input type="date" class="filter-input" id="dateFrom" />
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">To Date</label>
+              <input type="date" class="filter-input" id="dateTo" />
+            </div>
+            <div class="filter-group">
+              <button class="btn btn-primary" onclick="applyFilters()">
+                <i class="fas fa-filter"></i>
+                Apply
+              </button>
+            </div>
+            <div class="filter-group">
+              <button
+                class="btn btn-secondary"
+                style="background-color: rgb(229, 93, 93)"
+                onclick="clearFilters()"
+              >
+                <i class="fas fa-times"></i>
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Table -->
+        <div class="product-table-container">
+          <div class="table-header">
+            <div class="table-title">
+              <i class="fas fa-list"></i>
+              Product Inventory Management
+            </div>
+          </div>
+
+          <!-- Bulk Actions Bar -->
+          <div class="bulk-actions-bar" id="bulkActionsBar">
+            <div class="bulk-info">
+              <i class="fas fa-check-square"></i>
+              <span id="selectedCount">0</span> products selected
+            </div>
+            <div class="bulk-actions">
+              <button class="btn btn-danger" onclick="bulkDelete()">
+                <i class="fas fa-trash"></i>
+                Delete Selected
+              </button>
+              <button class="btn btn-warning" onclick="bulkExport()">
+                <i class="fas fa-download"></i>
+                Export Selected
+              </button>
+              <button class="btn btn-secondary" onclick="clearSelection()">
+                <i class="fas fa-times"></i>
+                Clear Selection
+              </button>
+            </div>
+          </div>
+
+          <div class="table-content" id="productTableContent">
+            <table id="productTable">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>SKU/Code</th>
+                  <th>Current Stock</th>
+                  <th>Min. Qty</th>
+                  <th>Unit</th>
+                  <th>Price</th>
+                  <th>Vendor</th>
+                  <th>Use Case</th>
+                  <th>Status</th>
+                  <th>Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productTableBody">
+                <!-- Table content populated by JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="pagination">
+            <!-- Pagination populated by JavaScript -->
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal-overlay" id="productModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="modalTitle">
+            <i class="fas fa-plus"></i>
+            Add New Product
+          </h3>
+          <button class="modal-close" onclick="closeProductModal()">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form id="productForm">
+            <div class="form-grid">
+              <!-- Product Image Upload -->
+              <div class="form-group full-width">
+                <label class="form-label">Product Image</label>
+                <div
+                  class="product-image-upload-container"
+                  id="productImageUploadContainer"
+                >
+                  <div class="product-image-upload-header">
+                    <i class="fas fa-image"></i>
+                    <span>Upload Product Image</span>
+                  </div>
+
+                  <div
+                    class="product-image-upload-zone"
+                    id="productImageUploadZone"
+                    onclick="triggerProductImageInput()"
+                  >
+                    <i class="fas fa-cloud-upload-alt product-upload-icon"></i>
+                    <div class="product-upload-text">
+                      <h4>Drag & Drop Image Here</h4>
+                      <p>
+                        or click to browse and select image file<br />Supported:
+                        JPG, PNG, GIF (Max: 5MB)
+                      </p>
+                    </div>
+                    <button type="button" class="product-browse-button">
+                      <i class="fas fa-folder-open"></i>
+                      Browse Image
+                    </button>
+                  </div>
+
+                  <input
+                    type="file"
+                    class="product-image-file-input"
+                    id="productImageInput"
+                    accept="image/*"
+                  />
+
+                  <div
+                    class="product-image-preview-container"
+                    id="productImagePreviewContainer"
+                    style="display: none"
+                  >
+                    <div class="product-image-preview" id="productImagePreview">
+                      <img
+                        id="productImagePreviewImg"
+                        src=""
+                        alt="Product Preview"
+                      />
+                      <button
+                        type="button"
+                        class="product-image-remove"
+                        onclick="removeProductImage()"
+                      >
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                    <div class="product-image-info" id="productImageInfo"></div>
+                  </div>
+
+                  <div
+                    class="product-image-upload-error"
+                    id="productImageUploadError"
+                  ></div>
+                  <div
+                    class="product-image-upload-success"
+                    id="productImageUploadSuccess"
+                  ></div>
+                  <input
+                    type="hidden"
+                    id="productImageUrl"
+                    name="productImageUrl"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Product Name</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="productName"
+                  placeholder="Enter product name"
+                  required
+                />
+                <div class="form-error" id="productNameError">
+                  Product name is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Category</label>
+                <select class="form-select" id="productCategory" required>
+                  <option value="">Select Category</option>
+                </select>
+                <div class="form-error" id="productCategoryError">
+                  Category is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">SKU/Code</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="productCode"
+                  placeholder="Enter product code (optional)"
+                />
+                <div class="form-error" id="productCodeError"></div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Brand</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="productBrand"
+                  placeholder="Enter brand name"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Current Stock</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="productStock"
+                  placeholder="Enter current stock"
+                  min="0"
+                  required
+                />
+                <div class="form-error" id="productStockError">
+                  Current stock is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Minimum Quantity</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="productMinQty"
+                  placeholder="Enter minimum quantity"
+                  min="0"
+                  required
+                />
+                <div class="form-error" id="productMinQtyError">
+                  Minimum quantity is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Unit</label>
+                <select class="form-select" id="productUnit" required>
+                  <option value="">Select Unit</option>
+                </select>
+                <div class="form-error" id="productUnitError">
+                  Unit is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Purchase Price</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="productPrice"
+                  placeholder="Enter purchase price"
+                  min="0"
+                  step="0.01"
+                  required
+                />
+                <div class="form-error" id="productPriceError">
+                  Purchase price is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Selling Price</label>
+                <input
+                  type="number"
+                  class="form-input"
+                  id="productSellingPrice"
+                  placeholder="Enter selling price"
+                  min="0"
+                  step="0.01"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Vendor</label>
+                <select class="form-select" id="productVendor" required>
+                  <option value="">Select Vendor</option>
+                </select>
+                <div class="form-error" id="productVendorError">
+                  Vendor is required
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Product Use Case</label>
+                <input
+                  type="text"
+                  class="form-input"
+                  id="productUseCase"
+                  placeholder="Enter product use case"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Expiry Date</label>
+                <input type="date" class="form-input" id="productExpiry" />
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">Description</label>
+                <textarea
+                  class="form-textarea"
+                  id="productDescription"
+                  placeholder="Enter product description"
+                ></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button class="modal-btn secondary" onclick="closeProductModal()">
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+          <button
+            class="modal-btn primary"
+            onclick="saveProduct()"
+            id="saveProductBtn"
+          >
+            <i class="fas fa-save"></i>
+            Save Product
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div class="modal-overlay" id="categoryModal">
+      <div class="modal-content" style="max-width: 500px">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <i class="fas fa-layer-group"></i>
+            Add New Category
+          </h3>
+          <button class="modal-close" onclick="closeCategoryModal()">
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <form id="categoryForm">
+            <div class="form-group">
+              <label class="form-label required">Category Name</label>
+              <input
+                type="text"
+                class="form-input"
+                id="categoryName"
+                placeholder="Enter category name"
+                required
+              />
+              <div class="form-error" id="categoryNameError">
+                Category name is required
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button class="modal-btn secondary" onclick="closeCategoryModal()">
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+          <button class="modal-btn primary" onclick="saveCategory()">
+            <i class="fas fa-save"></i>
+            Save Category
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Excel Modal -->
+    <div class="modal-overlay" id="uploadExcelModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">
+            <i class="fas fa-file-upload"></i>
+            Bulk Import Products
+          </h3>
+          <button class="upload-modal-close" onclick="closeUploadExcelModal()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="upload-modal-body">
+          <div class="upload-description">
+            <h4>Import Product Data from Excel</h4>
+            <p>
+              Upload an Excel file (.xlsx, .xls) to import multiple products at
+              once. Ensure your file follows the required format.
+            </p>
+            <button
+              class="btn btn-outline-primary"
+              id="downloadTemplateBtn"
+              onclick="downloadSampleTemplate()"
+            >
+              <i class="fas fa-file-download"></i>
+              Download Sample Template
+            </button>
+          </div>
+
+          <div
+            class="upload-dropzone"
+            id="uploadDropzone"
+            onclick="triggerFileInput()"
+          >
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <div class="upload-text">
+              <h3>Drag & Drop Excel File Here</h3>
+              <p>or click to browse and select file</p>
+            </div>
+            <button class="browse-btn" type="button">
+              <i class="fas fa-folder-open"></i>
+              Browse Files
+            </button>
+          </div>
+
+          <input
+            type="file"
+            class="file-input"
+            id="excelFileInput"
+            accept=".xlsx,.xls"
+            onchange="handleFileSelect(event)"
+          />
+
+          <div class="file-info" id="fileInfo">
+            <h4><i class="fas fa-file-excel"></i> Selected File</h4>
+            <div class="file-details" id="fileDetails"></div>
+          </div>
+
+          <div class="upload-message" id="uploadMessage"></div>
+
+          <div class="upload-actions">
+            <button
+              class="modal-btn secondary"
+              onclick="closeUploadExcelModal()"
+            >
+              <i class="fas fa-times"></i>
+              Cancel
+            </button>
+            <button
+              class="modal-btn primary"
+              id="processBtn"
+              onclick="processExcelFile()"
+              disabled
+            >
+              <i class="fas fa-upload"></i>
+              Upload & Process
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div class="custom-alert-overlay" id="customAlertOverlay">
+      <div class="custom-alert">
+        <div class="custom-alert-header">
+          <div class="custom-alert-icon" id="customAlertIcon">
+            <i class="fas fa-question-circle"></i>
+          </div>
+          <div class="custom-alert-title" id="customAlertTitle">
+            Confirm Action
+          </div>
+        </div>
+        <div class="custom-alert-message" id="customAlertMessage">
+          Are you sure you want to perform this action?
+        </div>
+        <div class="custom-alert-actions">
+          <button class="custom-alert-btn secondary" id="customAlertCancel">
+            Cancel
+          </button>
+          <button class="custom-alert-btn primary" id="customAlertConfirm">
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notification" id="toast">
+      <i class="fas fa-check-circle"></i>
+      <span id="toastMessage">Operation completed successfully!</span>
+    </div>
+
+    <!-- JavaScript -->
+
+    <script src="./js/product.js"></script>
+  </body>
+</html>
